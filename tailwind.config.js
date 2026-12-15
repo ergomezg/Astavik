@@ -4,11 +4,10 @@ import containerQueries from '@tailwindcss/container-queries';
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    "./code.html",
-    "./index.html",
-    "./src/**/*.{html,js,ts,jsx,tsx}",
     "./app/**/*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}"
+    "./components/**/*.{js,ts,jsx,tsx}",
+    "./data/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{html,js,ts,jsx,tsx}"
   ],
   darkMode: "class",
   theme: {

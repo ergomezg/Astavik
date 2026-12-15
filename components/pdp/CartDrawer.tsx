@@ -28,7 +28,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Arsenal de Compra y Carrito Astāvik"
+      aria-label="Arsenal de Compra y Carrito ASTÄVIK"
       className="fixed inset-0 z-50 overflow-hidden animate-fadeIn"
     >
       {/* Backdrop */}

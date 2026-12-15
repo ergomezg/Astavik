@@ -70,7 +70,7 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
       {/* 3. Pricing Block */}
       <div className="bg-surface-low border border-tech-border rounded-card p-4 sm:p-5 flex flex-col gap-2">
         <span className="text-[#8E9192] font-mono text-[11px] tracking-wider uppercase">
-          PRECIO ASTĀVIK LAB
+          PRECIO ASTÄVIK LAB
         </span>
         <div className="flex items-baseline gap-2">
           <span className="text-brand-orange font-display font-black text-3xl sm:text-4xl md:text-5xl tracking-tight">

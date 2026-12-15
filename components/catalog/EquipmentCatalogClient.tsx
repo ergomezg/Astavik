@@ -1,0 +1,168 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import { Plus, CircleOff } from 'lucide-react';
+import { equipmentProducts } from '../../data/catalog';
+import { EquipmentCategory } from '../../types/catalog';
+import { formatCOP } from '../../lib/format';
+import { useCartStore } from '../../stores/useCartStore';
+import { useUIStore } from '../../stores/useUIStore';
+
+type FilterTab = 'ALL' | EquipmentCategory;
+
+const TABS: Array<{ id: FilterTab; label: string }> = [
+  { id: 'ALL', label: 'TODOS' },
+  { id: 'ELECTRÓNICA', label: 'ELECTRÓNICA Y TELEMETRÍA' },
+  { id: 'COMPONENTES', label: 'COMPONENTES Y MEJORAS' },
+  { id: 'TALLER', label: 'TALLER Y MANTENIMIENTO' },
+  { id: 'TRANSPORTE', label: 'TRANSPORTE' },
+  { id: 'HIDRATACIÓN', label: 'HIDRATACIÓN' },
+  { id: 'EQUIPAMIENTO PERSONALES', label: 'EQUIPAMIENTO PERSONALES' },
+];
+
+export const EquipmentCatalogClient: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
+  const addItem = useCartStore((state) => state.addItem);
+  const showToast = useUIStore((state) => state.showToast);
+
+  const filteredItems = useMemo(() => {
+    if (activeTab === 'ALL') return equipmentProducts;
+    return equipmentProducts.filter((item) => item.category === activeTab);
+  }, [activeTab]);
+
+  const handleAdd = (item: (typeof equipmentProducts)[number]) => {
+    addItem({
+      id: item.id,
+      slug: item.id,
+      name: item.name,
+      selectedSize: 'ÚNICA',
+      sku: item.sku,
+      priceCOP: item.priceCOP,
+      imageSrc: item.imageSrc,
+    });
+    showToast(`${item.name} agregado al arsenal.`, 'success');
+  };
+
+  return (
+    <section className="py-12 sm:py-16 md:py-20 border-b border-tech-border">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
+        <div className="text-center max-w-4xl mx-auto mb-10 sm:mb-12">
+          <h1 className="text-white font-display font-black text-4xl sm:text-6xl md:text-7xl uppercase tracking-tighter mb-4">
+            EQUIPAMIENTO DE{' '}
+            <span className="text-brand-orange block md:inline">PRECISIÓN</span>
+          </h1>
+          <p className="text-[#8E9192] text-sm sm:text-base md:text-lg leading-relaxed">
+            La perfección técnica reside en los detalles. Cada accesorio en el ecosistema ASTÄVIK está diseñado bajo estrictos parámetros de ingeniería para optimizar la aerodinámica, minimizar el peso y maximizar la transferencia de potencia.
+          </p>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 md:gap-8 overflow-x-auto no-scrollbar pb-4 mb-6 sm:mb-8 border-b border-tech-border text-xs font-bold tracking-widest whitespace-nowrap px-2 sm:px-0">
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-2 px-1 min-h-[44px] border-b-2 transition-colors ${
+                  active
+                    ? 'text-brand-orange border-brand-orange'
+                    : 'text-[#8E9192] border-transparent hover:text-brand-orange'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Section Subtitle */}
+        <div className="mb-6 sm:mb-8">
+          <h2 className="text-white font-display font-black text-2xl md:text-3xl uppercase tracking-tight mb-1">
+            ELECTRÓNICA Y TELEMETRÍA
+          </h2>
+          <p className="text-[#8E9192] text-xs md:text-sm font-normal">
+            Precisión algorítmica. Monitoreo en tiempo real de métricas biomecánicas y navegación GPS.
+          </p>
+        </div>
+
+        {/* Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {filteredItems.length === 0 ? (
+            <div className="col-span-full py-16 text-center border border-dashed border-tech-border rounded-card bg-surface-low/50 px-6">
+              <CircleOff className="w-12 h-12 text-brand-orange mx-auto mb-3" />
+              <h3 className="text-white font-display font-bold text-xl uppercase mb-2">
+                NO SE ENCONTRÓ EQUIPAMIENTO
+              </h3>
+              <p className="text-[#8E9192] text-xs font-mono mb-6">
+                No hay accesorios disponibles en esta categoría técnica por el momento.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('ALL')}
+                className="border-2 border-brand-orange text-brand-orange hover:bg-brand-orange hover:text-void-black text-xs font-bold font-mono px-6 py-3 min-h-[44px] rounded-tech transition-colors uppercase tracking-widest"
+              >
+                VER TODO EL EQUIPAMIENTO
+              </button>
+            </div>
+          ) : (
+            filteredItems.map((item) => (
+              <article
+                key={item.id}
+                className="bg-surface-low border border-tech-border rounded-card p-6 flex flex-col justify-between hover:border-brand-orange transition-all group"
+              >
+                <div>
+                  <div className="relative w-full aspect-[3/2] bg-surface-dim rounded-tech mb-4 overflow-hidden p-4 flex items-center justify-center">
+                    {item.badge && (
+                      <span
+                        className={`absolute top-3 left-3 text-[10px] font-bold px-2 py-0.5 rounded-tech font-mono z-10 ${
+                          item.badge.variant === 'orange'
+                            ? 'bg-brand-orange text-void-black'
+                            : 'bg-surface-high text-white'
+                        }`}
+                      >
+                        {item.badge.label}
+                      </span>
+                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.imageSrc}
+                      alt={item.altText}
+                      width={1200}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="text-white font-display font-bold text-xl uppercase mb-2">
+                    {item.name}
+                  </h3>
+                  <p className="text-[#8E9192] text-xs mb-4 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-tech-border pt-4 gap-3">
+                  <span className="text-brand-orange font-display font-bold text-lg sm:text-xl">
+                    {formatCOP(item.priceCOP)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAdd(item)}
+                    aria-label={`Agregar ${item.name} al arsenal`}
+                    className="bg-brand-orange hover:bg-brand-orange-hover text-void-black text-xs font-bold font-mono px-4 py-2.5 min-h-[44px] rounded-tech transition-all flex items-center justify-center gap-1 uppercase tracking-wider hover:-translate-y-0.5"
+                  >
+                    <Plus className="w-4 h-4" strokeWidth={2.5} />
+                    <span>AGREGAR</span>
+                  </button>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

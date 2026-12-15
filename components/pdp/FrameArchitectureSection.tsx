@@ -162,9 +162,9 @@ export const FrameArchitectureSection: React.FC<FrameArchitectureSectionProps> =
                   WHEELBASE (ENTRE EJES)
                 </text>
 
-                {/* Astāvik Logo on Downtube */}
+                {/* ASTÄVIK Logo on Downtube */}
                 <text x="410" y="300" fill="#FF4D00" fontSize="12" fontFamily="sans-serif" fontWeight="900" transform="rotate(-30 410 300)" letterSpacing="2">
-                  ASTĀVIK
+                  ASTÄVIK
                 </text>
               </svg>
             </div>

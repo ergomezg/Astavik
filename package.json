@@ -5,14 +5,14 @@
   "description": "Astāvik Performance Lab — High-Performance Cycling Web Platform & MVP",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build:css": "tailwindcss -i ./src/input.css -o ./assets/css/style.css --minify",
-    "build": "npm run build:css && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "next:dev": "next dev",
     "next:build": "next build",
-    "next:start": "next start"
+    "next:start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "keywords": [
     "astavik",

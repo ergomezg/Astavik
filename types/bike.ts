@@ -34,9 +34,16 @@ export interface BiometricSizeRecommendation {
 export interface BikeProduct {
   id: string;
   slug: string;
+  legacyId?: string;
   sku: string;
   name: string;
   subtitle: string;
+  shortDescription: string;
+  specsTag: string;
+  cardImageSrc: string;
+  badges?: Array<{ label: string; variant: 'orange' | 'neutral' }>;
+  featuredOnHome?: boolean;
+  showInCatalog?: boolean;
   category: 'Ruta' | 'Gravel' | 'Montaña';
   series: {
     editionBadge: string;

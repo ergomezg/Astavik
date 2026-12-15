@@ -3,12 +3,13 @@ import { persist } from 'zustand/middleware';
 import { BikeSizeKey } from '../types/bike';
 
 export function calculateBiomechSize(height: number, inseam: number): BikeSizeKey {
-  // Ratio antropométrico oficial Astāvik
-  // Entrepierna tiene 60% de peso biomecánico en stack/standover y estatura 40% en reach
-  if (height < 166 || inseam < 76) return 'XS';
-  if (height <= 172 || inseam < 80) return 'S';
-  if (height <= 180 || inseam <= 84) return 'M';
-  if (height <= 188 || inseam <= 89) return 'L';
+  // Índice antropométrico ponderado oficial ASTÄVIK:
+  // 60% entrepierna (normalizada por ratio estándar 0.46) + 40% estatura
+  const effectiveHeight = height * 0.4 + (inseam / 0.46) * 0.6;
+  if (effectiveHeight < 165.5) return 'XS';
+  if (effectiveHeight < 172.5) return 'S';
+  if (effectiveHeight < 180.5) return 'M';
+  if (effectiveHeight < 190) return 'L';
   return 'XL';
 }
 

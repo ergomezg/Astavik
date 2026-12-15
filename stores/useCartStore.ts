@@ -1,12 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { BikeSizeKey } from '../types/bike';
 
 export interface CartItem {
   id: string;
   slug: string;
   name: string;
-  selectedSize: BikeSizeKey;
+  selectedSize: string;
   sku: string;
   priceCOP: number;
   imageSrc: string;
@@ -17,8 +16,8 @@ interface CartState {
   items: CartItem[];
   isDrawerOpen: boolean;
   addItem: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
-  removeItem: (id: string, selectedSize: BikeSizeKey) => void;
-  updateQuantity: (id: string, selectedSize: BikeSizeKey, delta: number) => void;
+  removeItem: (id: string, selectedSize: string) => void;
+  updateQuantity: (id: string, selectedSize: string, delta: number) => void;
   clearCart: () => void;
   setDrawerOpen: (isOpen: boolean) => void;
   getTotalCOP: () => number;

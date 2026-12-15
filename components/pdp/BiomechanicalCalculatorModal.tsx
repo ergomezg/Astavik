@@ -52,7 +52,7 @@ export const BiomechanicalCalculatorModal: React.FC<BiomechanicalCalculatorModal
                 Calculadora Biomecánica
               </h3>
               <p className="text-[11px] font-mono text-[#8E9192]">
-                SISTEMA ANTHRO-FIT ASTĀVIK V1.4 // ALGORITMO DIN EN 14781
+                SISTEMA ANTHRO-FIT ASTÄVIK V1.4 // ALGORITMO DIN EN 14781
               </p>
             </div>
           </div>

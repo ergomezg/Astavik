@@ -31,7 +31,10 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   const [isSpinning, setIsSpinning] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
 
-  const activeItem = items[activeIndex] || items[0];
+  const validItems = items.filter((item) => Boolean(item?.imageSrc?.trim()));
+  const activeItem = validItems[activeIndex] || validItems[0];
+
+  if (!activeItem) return null;
 
   const handleThumbnailClick = (index: number) => {
     setActiveIndex(index);
@@ -45,12 +48,13 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   };
 
   const handle360Spin = () => {
+    if (validItems.length <= 1) return;
     setIsSpinning(true);
     let count = 0;
     const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % items.length);
+      setActiveIndex((prev) => (prev + 1) % validItems.length);
       count++;
-      if (count >= items.length * 2) {
+      if (count >= validItems.length * 2) {
         clearInterval(interval);
         setIsSpinning(false);
       }
@@ -159,7 +163,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
           ref={mobileScrollRef}
           className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3.5 pb-2 -mx-4 px-4 scroll-smooth"
         >
-          {items.map((item, index) => {
+          {validItems.map((item, index) => {
             const isSelected = index === activeIndex;
             return (
               <div
@@ -211,7 +215,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
       {/* 3. THUMBNAIL SELECTOR BAR (DESKTOP & TABLET)              */}
       {/* ========================================================= */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-        {items.map((item, index) => {
+        {validItems.map((item, index) => {
           const isSelected = index === activeIndex;
           return (
             <button
