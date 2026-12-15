@@ -1,7 +1,7 @@
 # Estado Actual del Proyecto Astāvik Performance Lab
 
-**Última actualización:** 2026-09-30  
-**Fase:** MVP — Preparación y Blindaje de Producción para Vercel (SPA Routing & Vite Entry) Completada
+**Última actualización:** 2026-12-10  
+**Fase:** Fase 1 Completada — Arquitectura Unificada en Next.js App Router & Enrutamiento Canónico
 
 ---
 
@@ -43,13 +43,22 @@
   - Paridad y sincronización total en `code.html` e `index.html`.
   - Verificación empírica completa: 9/9 tests en Vitest superados, `npm run build` en 967ms y `npm run next:build` en 1.6s con respuesta 200 OK en ruta SSR/SSG.
 - [x] **Verificación Empírica General:** Comprobación de dimensiones físicas de assets (100% en 1200x800), suite de tests unitarios superada (9/9 en Vitest), build de producción Vite exitoso en 967ms, build Next.js App Router exitoso en 1.6s y formateo COP unificado en el 100% de los precios.
+- [x] **Blindaje de Suite de Testing & Saneamiento Git (2026-11-26):** Cancelación del revert residual en git; integración de mock de almacenamiento en memoria para Vitest con importación dinámica de `useCartStore`, eliminando el 100% de advertencias en consola y verificando asertivamente la persistencia real del carrito en `localStorage` (9/9 tests superados en 1.38s).
+- [x] **Fase 1: Unificación de Arquitectura y Enrutamiento Canónico en Next.js 16 (2026-12-07):**
+  - Consolidación de Next.js App Router como motor único de producción (`package.json`, `vercel.json` con `framework: nextjs`, `tailwind.config.js`), eliminando la maqueta SPA duplicada (`index.html`, `code.html`, `vite.config.js`).
+  - Única fuente de verdad de datos en `data/bike-products.ts` (8 bicicletas completas con soporte de slugs canónicos + aliases legacy) y `data/catalog.ts` (3 equipos, 9 prendas, 4 protocolos de taller y buscador global sincronizado de 24 ítems).
+  - Shell global en `components/layout/SiteShell.tsx` con `HeaderNavbar`, `FooterTechnical`, `MobileNavOverlay`, `SearchOverlayModal`, `AuthModal`, `CartDrawer`, `WompiCheckoutModal` (carrito completo + preservación ante `DECLINED`), `WhatsAppWidget` y `ToastNotification` (cero `alert()`).
+  - Rutas canónicas activas y prerenderizadas (15/15 SSG/Static): `/`, `/bicicletas`, `/bicicletas/[slug]` (8 modelos), `/equipamiento`, `/indumentaria` y `/taller` (con autoguardado en `localStorage`, validación de domingos/fechas pasadas/horarios sábado, `.ics` y GCal).
+  - Verificación empírica: 14/14 pruebas en Vitest (`tests/catalog.test.js`, `tests/pdp.test.js`, `tests/biomechanics.test.js`), `npm run build` exitoso (TypeScript + 15/15 páginas estáticas) y respuesta HTTP 200 OK en todas las rutas.
+- [x] **Pulido Post-Revisión QA en Navegador (2026-12-10):** Unificación del grupo oficial de *ASTÄVIK Carbon Pro* a `DURA-ACE DI2 12S` (visor + badge `R9270` + Matriz de Componentes), estandarización 100% de la grafía de marca a `ASTÄVIK` (diéresis `Ä`), actualización de `calculateBiomechSize` a índice ponderado real (60% entrepierna + 40% estatura) validando `(184, 82) -> L`, y blindaje defensivo de `ProductGallery` contra URLs vacías.
 
 
 ---
 
 ## 2. Pendientes Inmediatos (To-Do)
-- [ ] **Conexión a Backend / API Wompi Real:** Configuración de llaves de producción y webhook de confirmación.
-- [ ] **Pruebas E2E de Flujo Completo (Playwright / Cypress):** Automatización de orden completa de compra y agendamiento de taller.
+- [ ] **Fase 2 — Conexión Transaccional Wompi Real:** Variables de entorno, widget oficial y API Route de webhook en Next.js para verificación criptográfica.
+- [ ] **Fase 3 — Backend & Persistencia Centralizada:** Base de datos en la nube (Supabase/PostgreSQL) para citas de taller sin solapamiento e inventario real.
+- [ ] **Fase 4 — Pruebas E2E (Playwright):** Automatización de compra, calculadora biomecánica y agendamiento de taller.
 
 ---
 

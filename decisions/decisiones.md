@@ -116,3 +116,21 @@
   6. *Paridad y Cero Regresiones:* Sincronización idéntica en `code.html` y `index.html` asegurando que la suite de Vitest (9/9 tests exitosos) y ambas compilaciones (`npm run build` y `npm run next:build`) ejecuten en <1.5s sin fallos.
 - **Razonamiento:** Ofrece una arquitectura desacoplada para producción y escalabilidad, cumpliendo estrictamente con el PRD y el sistema de diseño Void Black de Astāvik.
 
+### [2026-11-26] Saneamiento de Git Sequencer y Aislamiento de Storage en Suite de Pruebas
+- **Contexto:** Al ejecutar la suite de pruebas unitarias (`npm test`), Zustand emitía advertencias en consola (`stderr`) por ausencia de `localStorage` en el entorno Node.js, impidiendo la verificación empírica de la persistencia real del carrito; simultáneamente, existía un estado residual de `git revert` suspendido en `.git/sequencer`.
+- **Decisión:**
+  1. *Cancelación de Revert Residual:* Ejecución de `git revert --abort` para devolver el árbol de trabajo a un estado limpio sin alterar código ni historia.
+  2. *Mock de Storage en Memoria para Vitest:* Configuración de un mock para `globalThis.localStorage` y `globalThis.window` en `tests/pdp.test.js`, combinado con importación dinámica de `useCartStore` para asegurar que el middleware de Zustand reconozca el almacenamiento desde su instanciación.
+  3. *Aserción de Persistencia Real:* Adición de comprobaciones para verificar que la información del carrito efectivamente se guarde y actualice en el almacenamiento con la clave canónica `'astavik-cart-storage'`.
+- **Razonamiento:** Erradica el ruido en consola durante las pruebas, eleva la cobertura empírica verificando la persistencia real del carrito y previene bloqueos en el control de versiones.
+
+### [2026-12-07] Fase 1: Consolidación en Next.js App Router como Motor Único Canónico
+- **Contexto:** Existía una doble arquitectura entre la SPA estática (`index.html`/`code.html` con Vite) y la PDP en Next.js App Router (`app/bicicletas/[slug]`), generando riesgo de desincronización de precios/contenido y bloqueando el avance hacia webhooks backend (Fase 2) y base de datos (Fase 3).
+- **Decisión:**
+  1. *Motor Único:* Consolidar toda la plataforma en Next.js 16 App Router (`app/page.tsx`, `/bicicletas`, `/bicicletas/[slug]`, `/equipamiento`, `/indumentaria`, `/taller`) bajo un `SiteShell` global compartido en `app/layout.tsx`.
+  2. *Dataset Unificado:* Centralizar las 8 bicicletas en `data/bike-products.ts` (con resolución de slugs canónicos y aliases legacy) y el resto del catálogo (equipamiento, indumentaria, taller e índice global de búsqueda de 24 ítems) en `data/catalog.ts`.
+  3. *Limpieza y Despliegue:* Eliminar los archivos redundantes de la SPA monolítica (`index.html`, `code.html`, `vite.config.js`), actualizar `package.json` para que `dev`/`build`/`start` ejecuten Next.js, y corregir `vercel.json` a `{"framework": "nextjs"}`.
+- **Razonamiento:** Elimina la duplicidad de código y datos, habilita rutas canónicas indexables (SEO/SSG) con transiciones fluidas y deja lista la base server-side para Wompi y la base de datos de Pits.
+
+
+

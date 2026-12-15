@@ -53,4 +53,15 @@ Este archivo recopila comportamientos inesperados, fallos sutiles y soluciones p
 - **Causa:** Funciones JS como `selectApparelSize(btn, size)` y `updateSizePillsUI()` reescribían directamente `btn.className` con cadenas de clases fijas que omitían `min-w-[44px] min-h-[44px] flex items-center justify-center`.
 - **Solución:** Incluir siempre las clases de tamaño táctil mínimo (`min-w-[44px] min-h-[44px] flex items-center justify-center`) dentro de las cadenas de reasignación dinámica de clases en el script del cliente.
 
+### 11. Advertencias en pruebas unitarias por ausencia de `localStorage` en entorno Node.js
+- **Síntoma:** Al ejecutar `npm test` con Vitest, la consola emitía múltiples advertencias `[zustand persist middleware] Unable to update item 'astavik-cart-storage', the given storage is currently unavailable`.
+- **Causa:** Zustand evalúa el almacenamiento persistente al instanciar el store; en un entorno Node.js sin navegador (sin jsdom global configurado), `window.localStorage` es indefinido.
+- **Solución:** Inicializar un mock en memoria de `globalThis.localStorage` y `globalThis.window` antes de importar dinámicamente los stores persistentes en los archivos de test (`tests/pdp.test.js`), validando de paso que los ítems realmente se serialicen y persistan.
+
+### 12. Estado suspendido de `git revert` bloqueando el árbol de trabajo
+- **Síntoma:** `git status` reportaba `Revert currently in progress. (run "git revert --continue" to continue)`.
+- **Causa:** Se inició una operación de revert que quedó interrumpida en `.git/sequencer` sin completarse ni abortarse.
+- **Solución:** Ejecutar `git revert --abort` para cancelar la secuencia residual y restaurar el working tree a un estado 100% limpio sin alteración de ramas ni pérdida de historial.
+
+
 

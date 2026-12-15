@@ -130,3 +130,34 @@
   6. *Verificación Empírica Total:* 9/9 tests unitarios superados en Vitest (`tests/pdp.test.js`), build Vite en 967ms (`npm run build`) y build Next.js App Router exitoso en 1.6s (`npm run next:build`) con respuesta 200 OK en SSR/SSG.
 - **Estado Resultante:** PDP de bicicletas de alto rendimiento completada al 100% bajo estándares de grado de producción, arquitectura dinámica, cero regresiones y fidelidad pixel-perfect al Design System.
 
+## Sesión: 2026-11-26 — Diagnóstico Integral del Proyecto y Blindaje de Pruebas Unitarias
+- **Objetivo:** Realizar una revisión global del proyecto, diagnosticar capacidades actuales, riesgos y prioridades en lenguaje claro, y ejecutar una mejora mínima útil eliminando advertencias de persistencia en tests y limpiando el control de versiones.
+- **Acciones Realizadas:**
+  1. *Diagnóstico Global:* Verificación completa de arquitectura SPA (Vite) y PDP dinámica (Next.js App Router 16), catálogos, motor biomecánico, agendamiento de taller ("Pits") y persistencia.
+  2. *Saneamiento de Git:* Cancelación mediante `git revert --abort` de una operación residual de revert en `.git/sequencer`, dejando el árbol de trabajo en un estado 100% limpio.
+  3. *Aislamiento y Verificación de Storage en Tests:* Adición de mock in-memory de `localStorage` con importación dinámica de `useCartStore` en `tests/pdp.test.js`, erradicando el 100% de advertencias de consola y validando empíricamente que los ítems del carrito se serialicen correctamente en almacenamiento persistente.
+  4. *Verificación de Builds:* 9/9 tests aprobados en Vitest en 1.38s, build Vite completado en 1.92s y build Next.js completado en ~5s sin errores.
+- **Estado Resultante:** Repositorio limpio, diagnóstico completo formulado para toma de decisiones y suite de pruebas libre de advertencias y con cobertura de persistencia.
+
+## Sesión: 2026-12-07 — Ejecución de Fase 1: Unificación de Arquitectura y Enrutamiento Canónico
+- **Objetivo:** Consolidar toda la plataforma ASTÄVIK en Next.js 16 App Router como única fuente de verdad, migrando todas las vistas, catálogos y modales globales, y eliminando la arquitectura duplicada SPA.
+- **Acciones Realizadas:**
+  1. *Catálogo Unificado:* Ampliación de `data/bike-products.ts` a las 8 bicicletas oficiales y creación de `data/catalog.ts` (3 equipos, 9 prendas, 4 servicios de taller, índice de búsqueda global de 24 ítems).
+  2. *Shell Global & Estado:* Creación de `stores/useUIStore.ts` y `components/layout/` (`SiteShell`, `MobileNavOverlay`, `SearchOverlayModal`, `AuthModal`, `WhatsAppWidget`, `ToastNotification`), además de actualización de `HeaderNavbar`, `FooterTechnical`, `WompiCheckoutModal` y `useCartStore`.
+  3. *Rutas Canónicas:* Implementación de `/`, `/bicicletas`, `/bicicletas/[slug]` (8 rutas SSG), `/equipamiento`, `/indumentaria` y `/taller` (con autoguardado, validación de horarios y exportación `.ics`/GCal).
+  4. *Limpieza & Despliegue:* Eliminación de `index.html`, `code.html` y `vite.config.js`; actualización de `package.json`, `tailwind.config.js` y `vercel.json` (`framework: nextjs`).
+  5. *Verificación:* Nueva suite `tests/catalog.test.js` (14/14 tests aprobados en Vitest), `npm run build` exitoso (15/15 rutas generadas y TypeScript limpio) y verificación HTTP 200 OK en producción local.
+- **Estado Resultante:** Plataforma 100% unificada en Next.js App Router, lista para iniciar la Fase 2 (Integración Wompi Real).
+
+## Sesión: 2026-12-10 — Revisión QA en Navegador y Pulido de PDP
+- **Objetivo:** Verificar la aplicación unificada en el navegador y corregir los 4 detalles menores de consistencia detectados, previa confirmación con el usuario.
+- **Acciones Realizadas:**
+  1. *QA en Navegador:* Validación visual y funcional de `/`, `/bicicletas`, `/bicicletas/astavik-carbon-pro-2025`, `/equipamiento`, `/indumentaria`, `/taller`, carrito persistente y buscador global con 0 errores de consola y 0 imágenes rotas.
+  2. *Unificación de Especificaciones & Marca:* Sincronización del grupo de *ASTÄVIK Carbon Pro* a `DURA-ACE DI2 12S` (`R9270`) en `data/bike-products.ts` y unificación total de la marca a `ASTÄVIK` en datos y componentes PDP (`BuyBox`, `CartDrawer`, `BiomechanicalCalculatorModal`, `FrameArchitectureSection`).
+  3. *Motor Biomecánico Ponderado:* Actualización de `calculateBiomechSize` en `stores/useBiomechanicsStore.ts` a índice ponderado real (60% entrepierna / 40% estatura), resolviendo casos mixtos como `184 cm / 82 cm -> L`.
+  4. *Blindaje de Galería:* Validación defensiva en `ProductGallery.tsx` para filtrar ítems sin `imageSrc` manteniendo el CSS responsivo sin parpadeos SSR.
+- **Estado Resultante:** 14/14 tests aprobados en Vitest, TypeScript limpio y build de producción Next.js (15/15 rutas) reconstruido y verificado en vivo.
+
+
+
+
