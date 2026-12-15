@@ -40,3 +40,4 @@ coverage/
 # Next.js build artifacts
 .next/
 out/
+*.tsbuildinfo
