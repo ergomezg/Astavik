@@ -10,6 +10,7 @@ interface PinchZoomModalProps {
   altText: string;
   title: string;
   subtitle: string;
+  frameMatrix?: string;
 }
 
 export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
@@ -19,6 +20,7 @@ export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
   altText,
   title,
   subtitle,
+  frameMatrix,
 }) => {
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -32,19 +34,40 @@ export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
   const lastTouchPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const lastTapTimeRef = useRef<number>(0);
 
-  // Reset transforms when modal opens
+  // Reset transforms, lock body scroll, and handle Escape + non-passive wheel zoom
   useEffect(() => {
-    if (isOpen) {
-      setScale(1);
-      setPosition({ x: 0, y: 0 });
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!isOpen) {
       document.body.style.overflow = '';
+      return;
     }
+
+    setScale(1);
+    setPosition({ x: 0, y: 0 });
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    const containerEl = containerRef.current;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const zoomDelta = e.deltaY * -0.002;
+      setScale((prev) => {
+        const next = Math.min(Math.max(prev + zoomDelta, 1), 3.5);
+        if (next === 1) setPosition({ x: 0, y: 0 });
+        return next;
+      });
+    };
+    containerEl?.addEventListener('wheel', onNativeWheel, { passive: false });
+
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+      containerEl?.removeEventListener('wheel', onNativeWheel);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   // Touch event listeners
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -115,17 +138,6 @@ export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
     }
   };
 
-  // Mouse wheel zoom support for desktop testing
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const zoomDelta = e.deltaY * -0.002;
-    setScale((prev) => {
-      const next = Math.min(Math.max(prev + zoomDelta, 1), 3.5);
-      if (next === 1) setPosition({ x: 0, y: 0 });
-      return next;
-    });
-  };
-
   // Mouse drag support for desktop testing
   const handleMouseDown = (e: React.MouseEvent) => {
     if (scale > 1) {
@@ -179,7 +191,6 @@ export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
       aria-modal="true"
       aria-label={`Visor de alta resolución: ${title}`}
       className="fixed inset-0 z-50 bg-[#0A0A0A]/95 backdrop-blur-xl flex flex-col justify-between select-none animate-fadeIn"
-      onWheel={handleWheel}
       onMouseUp={handleMouseUp}
     >
       {/* Top Header / HUD Bar */}
@@ -280,8 +291,8 @@ export const PinchZoomModal: React.FC<PinchZoomModalProps> = ({
           <span className="text-brand-orange font-bold">GESTOS TÁCTILES:</span>
           <span>Pellizcar para ampliar // Arrastrar para inspeccionar // Doble tap para restablecer</span>
         </div>
-        <div className="text-white font-semibold">
-          TORAYCA T1100G CARBON WEAVE INSPECTION • 3.5X MAX RESOLUTION
+        <div className="text-white font-semibold uppercase">
+          {frameMatrix || 'ASTÄVIK LAB INSPECTION'} • RESOLUCIÓN MÁX. 3.5X
         </div>
       </div>
     </div>

@@ -1,6 +1,21 @@
 import type { Metadata } from 'next';
+import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
 import { SiteShell } from '@/components/layout/SiteShell';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['700', '800', '900'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'ASTÄVIK Performance Lab | Bicicletas & Taller de Alto Rendimiento',
@@ -23,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es" className={`dark ${inter.variable} ${montserrat.variable}`}>
       <body className="bg-void-black text-[#E5E2E1] font-sans antialiased min-h-screen flex flex-col selection:bg-brand-orange selection:text-void-black">
         <SiteShell>{children}</SiteShell>
       </body>

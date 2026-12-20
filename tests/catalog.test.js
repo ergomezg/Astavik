@@ -13,7 +13,7 @@ import {
   workshopProtocols,
   getGlobalSearchIndex,
 } from '../data/catalog';
-import { formatCOP } from '../lib/format';
+import { formatCOP, normalizeSearchText } from '../lib/format';
 
 describe('Unified Astāvik Catalog & Canonical Routing Integrity', () => {
   it('contains all 8 official bicycles with unique slugs and valid COP pricing', () => {
@@ -77,5 +77,19 @@ describe('Unified Astāvik Catalog & Canonical Routing Integrity', () => {
       const fullPath = path.join(publicDir, relPath.replace(/^\//, ''));
       expect(fs.existsSync(fullPath), `Missing image asset: ${relPath}`).toBe(true);
     }
+  });
+
+  it('normalizes Spanish accents and ñ for accent-insensitive global search', () => {
+    const searchIndex = getGlobalSearchIndex();
+    const search = (q) =>
+      searchIndex.filter((item) =>
+        normalizeSearchText(`${item.name} ${item.category} ${item.sub} ${item.sku ?? ''}`).includes(
+          normalizeSearchText(q)
+        )
+      );
+
+    expect(search('montana').length).toBeGreaterThanOrEqual(2);
+    expect(search('potenciometro').length).toBeGreaterThanOrEqual(1);
+    expect(search('electronica').length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -65,3 +65,14 @@ Este archivo recopila comportamientos inesperados, fallos sutiles y soluciones p
 
 
 
+
+
+### 13. Error de consola `Unable to preventDefault inside passive event listener invocation` en React `onWheel`
+- **Síntoma:** Al usar la rueda del mouse en `PinchZoomModal`, Chrome emite error en consola al llamar `e.preventDefault()` dentro del handler `onWheel` de React.
+- **Causa:** React registra eventos `wheel` como pasivos (`passive: true`) por defecto en navegadores modernos.
+- **Solución:** Registrar un listener nativo `addEventListener('wheel', handler, { passive: false })` sobre `containerRef.current` dentro de `useEffect` con limpieza en el retorno.
+
+### 14. Reapertura automática de drawers/modales al recargar por Zustand `persist` sin `partialize`
+- **Síntoma:** `CartDrawer` o `BiomechanicalCalculatorModal` aparecían abiertos automáticamente al recargar la página tras haber interactuado con ellos.
+- **Causa:** El middleware `persist` serializaba el estado completo incluyendo flags transitorios (`isDrawerOpen`, `isModalOpen`).
+- **Solución:** Definir `partialize` explícitamente en cada store persistente para guardar únicamente datos de dominio (`items`, medidas antropométricas) y excluir estados de apertura de UI.

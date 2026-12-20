@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Zap, ShoppingBag, ShieldCheck, Wrench, Ruler, Check } from 'lucide-react';
 import { BikeProduct, BikeSizeKey } from '../../types/bike';
 import { useCartStore } from '../../stores/useCartStore';
 import { useBiomechanicsStore } from '../../stores/useBiomechanicsStore';
+import { useUIStore } from '../../stores/useUIStore';
 import { formatCOP } from '../../lib/format';
 import { BiomechanicalCalculatorModal } from './BiomechanicalCalculatorModal';
 import { WompiCheckoutModal } from './WompiCheckoutModal';
@@ -16,13 +17,28 @@ interface BuyBoxProps {
 export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
   const { activeSize, setActiveSize, setModalOpen } = useBiomechanicsStore();
   const addItem = useCartStore((state) => state.addItem);
+  const showToast = useUIStore((state) => state.showToast);
   const [isWompiModalOpen, setIsWompiModalOpen] = useState(false);
   const [addedAnimation, setAddedAnimation] = useState(false);
 
   const availableSizes: BikeSizeKey[] = ['XS', 'S', 'M', 'L', 'XL'];
+  const activeSizeInStock = Boolean(product.sizes[activeSize]?.inStock);
   const activeRecommendation = product.biometricRecommendations[activeSize];
 
+  useEffect(() => {
+    if (!product.sizes[activeSize]?.inStock) {
+      const firstAvailable = availableSizes.find((s) => product.sizes[s]?.inStock);
+      if (firstAvailable && firstAvailable !== activeSize) {
+        setActiveSize(firstAvailable);
+      }
+    }
+  }, [product, activeSize, setActiveSize]);
+
   const handleAddToCart = () => {
+    if (!activeSizeInStock) {
+      showToast(`La talla ${activeSize} se encuentra agotada para este modelo.`, 'warning');
+      return;
+    }
     addItem({
       id: product.id,
       slug: product.slug,
@@ -30,13 +46,17 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
       selectedSize: activeSize,
       sku: product.sku,
       priceCOP: product.priceCOP,
-      imageSrc: product.gallery.items[1]?.imageSrc || product.gallery.items[0]?.imageSrc,
+      imageSrc: product.cardImageSrc || product.gallery.items[0]?.imageSrc,
     });
     setAddedAnimation(true);
     setTimeout(() => setAddedAnimation(false), 2000);
   };
 
   const handleBuyNow = () => {
+    if (!activeSizeInStock) {
+      showToast(`La talla ${activeSize} se encuentra agotada para este modelo.`, 'warning');
+      return;
+    }
     setIsWompiModalOpen(true);
   };
 
@@ -74,7 +94,7 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
         </span>
         <div className="flex items-baseline gap-2">
           <span className="text-brand-orange font-display font-black text-3xl sm:text-4xl md:text-5xl tracking-tight">
-            ${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(product.priceCOP)}
+            {formatCOP(product.priceCOP).replace(/\s*COP$/, '')}
           </span>
           <span className="text-brand-orange font-display font-bold text-lg sm:text-xl">
             COP
@@ -97,7 +117,7 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="text-brand-orange hover:text-brand-orange-hover text-xs font-mono flex items-center gap-1.5 transition-colors focus:outline-none"
+            className="text-brand-orange hover:text-brand-orange-hover text-xs font-mono flex items-center gap-1.5 min-h-[44px] px-2 transition-colors focus:outline-none focus:ring-1 focus:ring-brand-orange rounded-tech"
           >
             <Ruler className="w-3.5 h-3.5" />
             <span className="underline underline-offset-2">Calculadora Biomecánica</span>
@@ -108,25 +128,36 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
         <div className="grid grid-cols-5 gap-2">
           {availableSizes.map((sizeKey) => {
             const isSelected = activeSize === sizeKey;
-            const inStock = product.sizes[sizeKey]?.inStock;
+            const inStock = Boolean(product.sizes[sizeKey]?.inStock);
 
             return (
               <button
                 key={sizeKey}
                 type="button"
-                onClick={() => setActiveSize(sizeKey)}
-                aria-pressed={isSelected}
+                disabled={!inStock}
+                aria-disabled={!inStock}
+                onClick={() => inStock && setActiveSize(sizeKey)}
+                aria-pressed={isSelected && inStock}
+                aria-label={`Talla ${sizeKey}${inStock ? ', en stock' : ', agotada'}`}
                 className={`relative py-3.5 sm:py-4 px-2 rounded-tech font-mono text-xs font-bold transition-all flex flex-col items-center justify-center min-h-[48px] ${
-                  isSelected
+                  !inStock
+                    ? 'border border-tech-border/60 bg-surface-dim/50 text-[#666666] opacity-50 cursor-not-allowed line-through'
+                    : isSelected
                     ? 'border-2 border-brand-orange bg-brand-orange/15 text-brand-orange shadow-[0_0_15px_rgba(255,77,0,0.25)]'
                     : 'border border-tech-border bg-surface-dim text-white hover:border-[#404040] hover:bg-surface-low'
-                } ${!inStock && !isSelected ? 'opacity-40 text-[#8E9192]' : ''}`}
+                }`}
               >
                 <span>{sizeKey}</span>
-                {isSelected && (
-                  <span className="text-[8px] font-mono text-brand-orange uppercase mt-0.5 tracking-tighter">
-                    EN STOCK
+                {!inStock ? (
+                  <span className="text-[8px] font-mono text-[#8E9192] uppercase mt-0.5 tracking-tighter no-underline">
+                    AGOTADO
                   </span>
+                ) : (
+                  isSelected && (
+                    <span className="text-[8px] font-mono text-brand-orange uppercase mt-0.5 tracking-tighter">
+                      EN STOCK
+                    </span>
+                  )
                 )}
               </button>
             );
@@ -156,18 +187,20 @@ export const BuyBox: React.FC<BuyBoxProps> = ({ product }) => {
         {/* COMPRAR AHORA (WOMPI) */}
         <button
           type="button"
+          disabled={!activeSizeInStock}
           onClick={handleBuyNow}
-          className="w-full bg-brand-orange hover:bg-brand-orange-hover text-void-black font-display font-black text-sm uppercase tracking-wider py-4 rounded-tech transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255,77,0,0.3)] min-h-[52px]"
+          className="w-full bg-brand-orange hover:bg-brand-orange-hover disabled:opacity-40 disabled:cursor-not-allowed text-void-black font-display font-black text-sm uppercase tracking-wider py-4 rounded-tech transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255,77,0,0.3)] min-h-[52px]"
         >
           <Zap className="w-4 h-4 fill-current" />
-          <span>COMPRAR AHORA</span>
+          <span>{activeSizeInStock ? 'COMPRAR AHORA' : 'TALLA AGOTADA'}</span>
         </button>
 
         {/* AGREGAR AL CARRITO (ZUSTAND STORE) */}
         <button
           type="button"
+          disabled={!activeSizeInStock}
           onClick={handleAddToCart}
-          className={`w-full bg-surface-low hover:bg-surface-mid border border-tech-border text-white font-mono font-bold text-xs uppercase tracking-wider py-4 rounded-tech transition-all flex items-center justify-center gap-2 min-h-[48px] ${
+          className={`w-full bg-surface-low hover:bg-surface-mid disabled:opacity-40 disabled:cursor-not-allowed border border-tech-border text-white font-mono font-bold text-xs uppercase tracking-wider py-4 rounded-tech transition-all flex items-center justify-center gap-2 min-h-[48px] ${
             addedAnimation ? 'border-brand-orange text-brand-orange' : ''
           }`}
         >

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import { RotateCw, Maximize2, ShieldCheck, Sparkles } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { RotateCw, Maximize2, ShieldCheck } from 'lucide-react';
 import { GalleryThumbnail } from '../../types/bike';
 import { PinchZoomModal } from './PinchZoomModal';
 
@@ -13,6 +13,7 @@ interface ProductGalleryProps {
   drivetrain: string;
   tireClearanceMm: number;
   inspectionPoints: number;
+  frameMatrix?: string;
   items: GalleryThumbnail[];
 }
 
@@ -24,14 +25,29 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   drivetrain,
   tireClearanceMm,
   inspectionPoints,
+  frameMatrix,
   items,
 }) => {
-  const [activeIndex, setActiveIndex] = useState(1); // Default to Competition Orange (item 1) as in mockup
+  const validItems = items.filter((item) => Boolean(item?.imageSrc?.trim()));
+  const initialIndex = validItems.length > 1 ? 1 : 0;
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSpinning, setIsSpinning] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
+  const spinIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const validItems = items.filter((item) => Boolean(item?.imageSrc?.trim()));
+  useEffect(() => {
+    const child = mobileScrollRef.current?.children[initialIndex] as HTMLElement | undefined;
+    if (child && mobileScrollRef.current) {
+      mobileScrollRef.current.scrollLeft = child.offsetLeft - 16;
+    }
+    return () => {
+      if (spinIntervalRef.current) {
+        clearInterval(spinIntervalRef.current);
+      }
+    };
+  }, [initialIndex]);
+
   const activeItem = validItems[activeIndex] || validItems[0];
 
   if (!activeItem) return null;
@@ -48,14 +64,17 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   };
 
   const handle360Spin = () => {
-    if (validItems.length <= 1) return;
+    if (validItems.length <= 1 || isSpinning) return;
     setIsSpinning(true);
     let count = 0;
-    const interval = setInterval(() => {
+    spinIntervalRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % validItems.length);
       count++;
       if (count >= validItems.length * 2) {
-        clearInterval(interval);
+        if (spinIntervalRef.current) {
+          clearInterval(spinIntervalRef.current);
+          spinIntervalRef.current = null;
+        }
         setIsSpinning(false);
       }
     }, 180);
@@ -109,8 +128,17 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
 
         {/* Center Main Image Canvas */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label={`Ampliar imagen en 4K: ${activeItem.title}`}
           onClick={() => setIsModalOpen(true)}
-          className="w-full h-full flex items-center justify-center p-6 lg:p-8 cursor-zoom-in"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setIsModalOpen(true);
+            }
+          }}
+          className="w-full h-full flex items-center justify-center p-6 lg:p-8 cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-brand-orange"
           title="Haz clic para inspeccionar en 4K con zoom"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -128,11 +156,11 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
         {/* Bottom HUD Overlay */}
         <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-void-black/95 via-void-black/70 to-transparent flex items-center justify-between text-xs font-mono text-[#C4C7C7] z-10 pointer-events-none">
           <div className="flex items-center gap-2 tracking-wide text-[11px] sm:text-xs">
-            <span>WEIGHT: <strong className="text-white">{weightKg} KG</strong></span>
+            <span>PESO: <strong className="text-white">{weightKg} KG</strong></span>
             <span className="text-[#5F5E5E]">•</span>
-            <span>DRIVETRAIN: <strong className="text-white">{drivetrain}</strong></span>
+            <span>GRUPO: <strong className="text-white">{drivetrain}</strong></span>
             <span className="text-[#5F5E5E]">•</span>
-            <span>TIRE CLEARANCE: <strong className="text-white">{tireClearanceMm}MM</strong></span>
+            <span>PASO DE RUEDA: <strong className="text-white">{tireClearanceMm}MM</strong></span>
           </div>
 
           <div className="flex items-center gap-1.5 text-brand-orange font-bold text-[11px] sm:text-xs bg-brand-orange/10 border border-brand-orange/30 px-2.5 py-1 rounded-sm">
@@ -207,7 +235,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
         <div className="flex items-center justify-between bg-surface-dim border border-tech-border p-2.5 rounded-tech text-[10px] font-mono text-[#C4C7C7]">
           <span>PESO: <strong className="text-white">{weightKg} KG</strong></span>
           <span>GRUPO: <strong className="text-white">{drivetrain}</strong></span>
-          <span className="text-brand-orange font-bold">120 PUNTOS CERT.</span>
+          <span className="text-brand-orange font-bold">{inspectionPoints} PUNTOS CERT.</span>
         </div>
       </div>
 
@@ -246,7 +274,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                       : 'bg-surface-mid/90 text-[#C4C7C7]'
                   }`}
                 >
-                  {isSelected ? 'ACTIVE' : item.badgeCode}
+                  {isSelected ? 'ACTIVO' : item.badgeCode}
                 </span>
               </div>
 
@@ -274,6 +302,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
         altText={activeItem.altText}
         title={activeItem.title}
         subtitle={activeItem.subtitle}
+        frameMatrix={frameMatrix}
       />
     </section>
   );

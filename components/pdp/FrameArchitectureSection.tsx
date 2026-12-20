@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Download, Compass } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { GeometryRow, BikeSizeKey } from '../../types/bike';
 import { useBiomechanicsStore } from '../../stores/useBiomechanicsStore';
 
 interface FrameArchitectureSectionProps {
+  productName?: string;
+  sku?: string;
   cadRevision: string;
   blueprintTitle: string;
   dinStandard: string;
@@ -15,12 +17,13 @@ interface FrameArchitectureSectionProps {
 }
 
 export const FrameArchitectureSection: React.FC<FrameArchitectureSectionProps> = ({
+  productName = 'ASTÄVIK Bike',
+  sku = 'AST-CAD',
   cadRevision,
   blueprintTitle,
   dinStandard,
   scale,
   specs,
-  dxfDownloadUrl,
 }) => {
   const activeSize = useBiomechanicsStore((state) => state.activeSize);
   const setActiveSize = useBiomechanicsStore((state) => state.setActiveSize);
@@ -41,6 +44,43 @@ export const FrameArchitectureSection: React.FC<FrameArchitectureSectionProps> =
       : Number(currentRatio) <= 1.46
       ? 'Aero Equilibrada'
       : 'Aero Endurance';
+
+  const handleDownloadGeometrySheet = () => {
+    const header = [
+      '==============================================================',
+      `ASTÄVIK PERFORMANCE LAB — FICHA TÉCNICA DE GEOMETRÍA CAD`,
+      '==============================================================',
+      `MODELO: ${productName}`,
+      `SKU: ${sku}`,
+      `REVISIÓN CAD: ${cadRevision}`,
+      `BLUEPRINT: ${blueprintTitle}`,
+      `NORMA: ${dinStandard} | ${scale}`,
+      `TALLA SELECCIONADA: ${activeSize} (Stack/Reach: ${currentRatio} — ${postureText})`,
+      '',
+      'MATRIZ DE MEDIDAS (MM / GRADOS):',
+      '--------------------------------------------------------------',
+      `${'COTA'.padEnd(22)} | ${sizesList.map((s) => s.padStart(6)).join(' | ')}`,
+      '--------------------------------------------------------------',
+      ...specs.map(
+        (row) =>
+          `${row.dimension.padEnd(22)} | ${sizesList
+            .map((s) => String(row.values[s]).padStart(6))
+            .join(' | ')}`
+      ),
+      '--------------------------------------------------------------',
+      'HQ ASTÄVIK Bogotá — Cra 15 # 93-60, Local 102',
+    ].join('\r\n');
+
+    const blob = new Blob([header], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${sku.toLowerCase()}-geometria-${activeSize.toLowerCase()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <section className="w-full border-t border-tech-border pt-12 sm:pt-16 pb-12 sm:pb-16">
@@ -253,14 +293,14 @@ export const FrameArchitectureSection: React.FC<FrameArchitectureSectionProps> =
                 <span className="text-[#8E9192]"> ({postureText})</span>
               </div>
 
-              <a
-                href={dxfDownloadUrl}
-                download
-                className="text-brand-orange hover:text-brand-orange-hover font-bold flex items-center gap-1.5 transition-colors underline underline-offset-2"
+              <button
+                type="button"
+                onClick={handleDownloadGeometrySheet}
+                className="text-brand-orange hover:text-brand-orange-hover font-bold flex items-center gap-1.5 min-h-[44px] transition-colors underline underline-offset-2"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Descargar DXF / PDF</span>
-              </a>
+                <span>Descargar Ficha CAD (.TXT)</span>
+              </button>
             </div>
 
           </div>

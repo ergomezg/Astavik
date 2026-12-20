@@ -79,11 +79,28 @@ describe('PDP Biomechanics & Formatting Engine', () => {
 
     const persisted = globalThis.localStorage.getItem('astavik-cart-storage');
     expect(persisted).toBeTruthy();
-    expect(JSON.parse(persisted).state.items).toHaveLength(1);
+    const parsedPersisted = JSON.parse(persisted);
+    expect(parsedPersisted.state.items).toHaveLength(1);
+    // Ephemeral UI flag isDrawerOpen must NOT be persisted
+    expect(parsedPersisted.state.isDrawerOpen).toBeUndefined();
 
-    store.updateQuantity('bike-cp25', 'M', 1);
+    // Immutable increment when adding same item again
+    const prevItemRef = useCartStore.getState().items[0];
+    store.addItem({
+      id: 'bike-cp25',
+      slug: 'astavik-carbon-pro-2025',
+      name: 'Astāvik Carbon Pro',
+      selectedSize: 'M',
+      sku: 'AST-CP25',
+      priceCOP: 18500000,
+      imageSrc: '/assets/images/bikes/bike-carbon-pro-studio.webp',
+    });
+    expect(prevItemRef.quantity).toBe(1);
     expect(useCartStore.getState().items[0].quantity).toBe(2);
     expect(useCartStore.getState().getTotalCOP()).toBe(37000000);
+
+    store.updateQuantity('bike-cp25', 'M', -1);
+    expect(useCartStore.getState().items[0].quantity).toBe(1);
 
     store.removeItem('bike-cp25', 'M');
     expect(useCartStore.getState().items).toHaveLength(0);

@@ -7,7 +7,7 @@ export default {
     "./app/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
     "./data/**/*.{js,ts,jsx,tsx}",
-    "./src/**/*.{html,js,ts,jsx,tsx}"
+    "./hooks/**/*.{js,ts,jsx,tsx}"
   ],
   darkMode: "class",
   theme: {
@@ -26,10 +26,10 @@ export default {
         "whatsapp": "#25D366"
       },
       fontFamily: {
-        "sans": ["'Inter'", "sans-serif"],
-        "display": ["'Montserrat'", "sans-serif"],
-        "montserrat": ["'Montserrat'", "sans-serif"],
-        "inter": ["'Inter'", "sans-serif"]
+        "sans": ["var(--font-inter)", "'Inter'", "sans-serif"],
+        "display": ["var(--font-montserrat)", "'Montserrat'", "sans-serif"],
+        "montserrat": ["var(--font-montserrat)", "'Montserrat'", "sans-serif"],
+        "inter": ["var(--font-inter)", "'Inter'", "sans-serif"]
       },
       borderRadius: {
         "tech": "4px",

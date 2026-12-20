@@ -20,7 +20,7 @@ export const ToastNotification: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 right-5 sm:bottom-24 sm:right-6 z-50 max-w-sm bg-surface-low border border-brand-orange rounded-tech px-4 py-3 shadow-2xl flex items-center gap-3 animate-fadeIn"
+      className="fixed top-20 sm:top-24 left-4 right-4 sm:right-auto sm:left-6 z-[60] max-w-sm bg-surface-low border border-brand-orange rounded-tech px-4 py-3 shadow-2xl flex items-center gap-3 animate-fadeIn"
     >
       {toast.type === 'success' ? (
         <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />

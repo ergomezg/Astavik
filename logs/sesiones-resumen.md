@@ -161,3 +161,14 @@
 
 
 
+
+
+## Sesión: 2026-12-15 — Auditoría QA Senior y Remediación Integral (Fases 1–4)
+- **Objetivo:** Realizar auditoría QA exhaustiva (unitaria, estática y E2E en navegador Desktop/Móvil) y corregir todos los hallazgos aprobados por fases.
+- **Acciones Realizadas:**
+  1. *Fase 1:* Control real de `inStock` en `BuyBox.tsx`, `partialize` e inmutabilidad en `useCartStore.ts` y `useBiomechanicsStore.ts`, `wheel` no-pasivo + `Escape` + `frameMatrix` en `PinchZoomModal.tsx`, y limpieza de intervalo en `ProductGallery.tsx`.
+  2. *Fase 2:* Normalización Unicode `NFD` y textos 100% español en `SearchOverlayModal.tsx`, radio buttons dinámicos + fecha `America/Bogota` + `.ics` RFC 5545 en `WorkshopClient.tsx`, títulos dinámicos y `PRÓXIMAMENTE` + WhatsApp en `EquipmentCatalogClient.tsx` / `ApparelCatalogClient.tsx`, descarga real de ficha CAD `.txt` en `FrameArchitectureSection.tsx` y página 404 personalizada en `app/not-found.tsx`.
+  3. *Fase 3:* Hook `hooks/useModalBehavior.ts`, `htmlFor`/`id` y targets $\ge 44\text{ px}$ en modales/carrito/formularios, reposición de `ToastNotification`, margen anti-solapamiento en `FooterTechnical`, jerarquía de headings y botón sandbox `DECLINED` en `WompiCheckoutModal.tsx`.
+  4. *Fase 4:* Carpeta física `public/assets`, compresión WebP `14.31 MB → 2.31 MB`, migración a `next/font/google`, `lib/config.ts` (`NEXT_PUBLIC_*`), limpieza de `package.json` y archivos residuales (`dist/`, `src/`, `screen.png`, `mapa_visual_astavik.html`).
+  5. *Verificación:* `15/15` Vitest, `tsc --noEmit` (0 errores), `npm run build` (`15/15` páginas) y validación HTTP/SSR en servidor de producción.
+- **Estado Resultante:** Plataforma blindada en lógica, accesibilidad, rendimiento y SEO/404, lista para Fase 2 del roadmap (Wompi real).

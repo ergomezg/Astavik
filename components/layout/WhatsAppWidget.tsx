@@ -1,11 +1,12 @@
 'use client';
 
 import React from 'react';
+import { getWhatsAppUrl } from '../../lib/config';
 
 export const WhatsAppWidget: React.FC = () => {
   return (
     <a
-      href="https://wa.me/573000000000?text=Hola%20AST%C3%84VIK%2C%20requiero%20asesor%C3%ADa%20t%C3%A9cnica"
+      href={getWhatsAppUrl('Hola ASTÄVIK, requiero asesoría técnica')}
       target="_blank"
       rel="noopener noreferrer"
       title="Asesoría Técnica WhatsApp"

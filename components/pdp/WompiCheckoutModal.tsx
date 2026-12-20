@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { X, Lock, ShieldCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { formatCOP } from '../../lib/format';
 import { BikeProduct } from '../../types/bike';
 import { useCartStore } from '../../stores/useCartStore';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
 interface WompiCheckoutModalProps {
   isOpen: boolean;
@@ -25,27 +26,45 @@ export const WompiCheckoutModal: React.FC<WompiCheckoutModalProps> = ({
   const setDrawerOpen = useCartStore((state) => state.setDrawerOpen);
 
   const [paymentMethod, setPaymentMethod] = useState<'PSE' | 'CARD' | 'BANCOLOMBIA' | 'NEQUI'>('PSE');
+  const [buyerName, setBuyerName] = useState('');
+  const [buyerDoc, setBuyerDoc] = useState('');
+  const [buyerEmail, setBuyerEmail] = useState('');
+  const [buyerAddress, setBuyerAddress] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [txStatus, setTxStatus] = useState<'IDLE' | 'APPROVED' | 'DECLINED'>('IDLE');
   const [txReference, setTxReference] = useState('');
   const [paidAmount, setPaidAmount] = useState(0);
   const [paidSummary, setPaidSummary] = useState('');
 
+  const handleClose = useCallback(() => {
+    setTxStatus('IDLE');
+    setIsProcessing(false);
+    setFormError(null);
+    onClose();
+  }, [onClose]);
+
+  useModalBehavior(isOpen, handleClose);
+
   if (!isOpen) return null;
 
   const isDirectBikeMode = Boolean(product);
   const totalCOP = isDirectBikeMode && product ? product.priceCOP : getTotalCOP();
 
-  const handleClose = () => {
-    setTxStatus('IDLE');
-    setIsProcessing(false);
-    onClose();
-  };
-
-  const handlePay = (e: React.FormEvent, simulateDecline = false) => {
-    e.preventDefault();
+  const executePayment = (simulateDecline: boolean) => {
     if (totalCOP <= 0) return;
 
+    const cleanDoc = buyerDoc.replace(/\D/g, '');
+    if (!buyerName.trim() || !buyerEmail.trim() || !buyerAddress.trim()) {
+      setFormError('Completa todos los campos obligatorios del comprador.');
+      return;
+    }
+    if (cleanDoc.length < 5 || cleanDoc.length > 15) {
+      setFormError('Ingresa un número de documento válido (5 a 15 dígitos).');
+      return;
+    }
+
+    setFormError(null);
     const currentTotal = totalCOP;
     const summaryLabel =
       isDirectBikeMode && product
@@ -74,11 +93,19 @@ export const WompiCheckoutModal: React.FC<WompiCheckoutModalProps> = ({
     }, 1000);
   };
 
+  const handlePay = (e: React.FormEvent, simulateDecline = false) => {
+    e.preventDefault();
+    executePayment(simulateDecline);
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Pasarela Wompi Colombia"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isProcessing) handleClose();
+      }}
       className="fixed inset-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
     >
       <div className="bg-surface-dim border border-tech-border rounded-card max-w-lg w-full p-6 sm:p-8 flex flex-col gap-6 shadow-[0_30px_70px_rgba(0,0,0,0.9)] max-h-[90vh] overflow-y-auto no-scrollbar">
@@ -216,25 +243,37 @@ export const WompiCheckoutModal: React.FC<WompiCheckoutModalProps> = ({
 
             {/* Datos de Comprador (Guest Checkout) */}
             <div className="space-y-3">
+              {formError && (
+                <div className="p-3 bg-brand-orange/10 border border-brand-orange text-brand-orange text-xs font-mono rounded-tech">
+                  {formError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-mono text-[#8E9192] mb-1">
+                  <label htmlFor="wompi-name" className="block text-[11px] font-mono text-[#8E9192] mb-1">
                     NOMBRE COMPLETO *
                   </label>
                   <input
+                    id="wompi-name"
                     type="text"
                     required
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
                     placeholder="Ej. Carlos Valverde"
                     className="w-full bg-surface-low border border-tech-border rounded-tech px-3 py-2.5 min-h-[44px] text-base md:text-xs text-white focus:border-brand-orange focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono text-[#8E9192] mb-1">
+                  <label htmlFor="wompi-doc" className="block text-[11px] font-mono text-[#8E9192] mb-1">
                     DOCUMENTO IDENTIDAD (C.C.) *
                   </label>
                   <input
+                    id="wompi-doc"
                     type="text"
+                    inputMode="numeric"
                     required
+                    value={buyerDoc}
+                    onChange={(e) => setBuyerDoc(e.target.value)}
                     placeholder="Ej. 1020304050"
                     className="w-full bg-surface-low border border-tech-border rounded-tech px-3 py-2.5 min-h-[44px] text-base md:text-xs text-white focus:border-brand-orange focus:outline-none"
                   />
@@ -243,23 +282,29 @@ export const WompiCheckoutModal: React.FC<WompiCheckoutModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-mono text-[#8E9192] mb-1">
+                  <label htmlFor="wompi-email" className="block text-[11px] font-mono text-[#8E9192] mb-1">
                     CORREO ELECTRÓNICO *
                   </label>
                   <input
+                    id="wompi-email"
                     type="email"
                     required
+                    value={buyerEmail}
+                    onChange={(e) => setBuyerEmail(e.target.value)}
                     placeholder="ciclista@astavik.co"
                     className="w-full bg-surface-low border border-tech-border rounded-tech px-3 py-2.5 min-h-[44px] text-base md:text-xs text-white focus:border-brand-orange focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono text-[#8E9192] mb-1">
+                  <label htmlFor="wompi-address" className="block text-[11px] font-mono text-[#8E9192] mb-1">
                     DIRECCIÓN DE ENTREGA (COLOMBIA) *
                   </label>
                   <input
+                    id="wompi-address"
                     type="text"
                     required
+                    value={buyerAddress}
+                    onChange={(e) => setBuyerAddress(e.target.value)}
                     placeholder="Cra 15 # 93-60, Bogotá"
                     className="w-full bg-surface-low border border-tech-border rounded-tech px-3 py-2.5 min-h-[44px] text-base md:text-xs text-white focus:border-brand-orange focus:outline-none"
                   />
@@ -282,6 +327,15 @@ export const WompiCheckoutModal: React.FC<WompiCheckoutModalProps> = ({
                     <span>PAGAR {formatCOP(totalCOP)} CON {paymentMethod}</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isProcessing || totalCOP <= 0}
+                onClick={() => executePayment(true)}
+                className="w-full border border-tech-border hover:border-red-500/60 text-[#8E9192] hover:text-red-300 font-mono text-[11px] uppercase py-2.5 min-h-[44px] rounded-tech transition-colors disabled:opacity-40"
+              >
+                Simular rechazo bancario (Sandbox DECLINED)
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[10px] font-mono text-[#8E9192]">

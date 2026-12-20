@@ -1,29 +1,84 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus, CircleOff } from 'lucide-react';
+import { Plus, Clock, MessageCircle } from 'lucide-react';
 import { equipmentProducts } from '../../data/catalog';
 import { EquipmentCategory } from '../../types/catalog';
 import { formatCOP } from '../../lib/format';
+import { getWhatsAppUrl } from '../../lib/config';
 import { useCartStore } from '../../stores/useCartStore';
 import { useUIStore } from '../../stores/useUIStore';
 
 type FilterTab = 'ALL' | EquipmentCategory;
 
-const TABS: Array<{ id: FilterTab; label: string }> = [
-  { id: 'ALL', label: 'TODOS' },
-  { id: 'ELECTRÓNICA', label: 'ELECTRÓNICA Y TELEMETRÍA' },
-  { id: 'COMPONENTES', label: 'COMPONENTES Y MEJORAS' },
-  { id: 'TALLER', label: 'TALLER Y MANTENIMIENTO' },
-  { id: 'TRANSPORTE', label: 'TRANSPORTE' },
-  { id: 'HIDRATACIÓN', label: 'HIDRATACIÓN' },
-  { id: 'EQUIPAMIENTO PERSONALES', label: 'EQUIPAMIENTO PERSONALES' },
+const TABS: Array<{
+  id: FilterTab;
+  label: string;
+  heading: string;
+  subtitle: string;
+  comingSoon?: boolean;
+}> = [
+  {
+    id: 'ALL',
+    label: 'TODOS',
+    heading: 'ECOSISTEMA DE PRECISIÓN',
+    subtitle:
+      'Telemetría avanzada, potenciómetros de carbono y sensores biométricos calibrados en laboratorio.',
+  },
+  {
+    id: 'ELECTRÓNICA',
+    label: 'ELECTRÓNICA Y TELEMETRÍA',
+    heading: 'ELECTRÓNICA Y TELEMETRÍA',
+    subtitle:
+      'Precisión algorítmica. Monitoreo en tiempo real de métricas biomecánicas y navegación GPS.',
+  },
+  {
+    id: 'COMPONENTES',
+    label: 'COMPONENTES Y MEJORAS',
+    heading: 'COMPONENTES Y MEJORAS',
+    subtitle:
+      'Transmisión, potenciómetros y componentes en carbono forjado para máxima transferencia de vatios.',
+  },
+  {
+    id: 'TALLER',
+    label: 'TALLER Y MANTENIMIENTO',
+    heading: 'TALLER Y MANTENIMIENTO',
+    subtitle:
+      'Herramientas dinamométricas y consumibles de competición de grado laboratorio.',
+    comingSoon: true,
+  },
+  {
+    id: 'TRANSPORTE',
+    label: 'TRANSPORTE',
+    heading: 'TRANSPORTE',
+    subtitle: 'Maletas rígidas y portabicicletas blindados para traslados de competición.',
+    comingSoon: true,
+  },
+  {
+    id: 'HIDRATACIÓN',
+    label: 'HIDRATACIÓN',
+    heading: 'HIDRATACIÓN',
+    subtitle: 'Portabidones en carbono ultraligero y sistemas aerodinámicos de hidratación.',
+    comingSoon: true,
+  },
+  {
+    id: 'EQUIPAMIENTO PERSONALES',
+    label: 'EQUIPAMIENTO PERSONAL',
+    heading: 'EQUIPAMIENTO PERSONAL',
+    subtitle: 'Cascos aerodinámicos, gafas fotocromáticas y protección certificada.',
+    comingSoon: true,
+  },
 ];
 
 export const EquipmentCatalogClient: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const addItem = useCartStore((state) => state.addItem);
   const showToast = useUIStore((state) => state.showToast);
+
+  const activeTabMeta = useMemo(
+    () => TABS.find((t) => t.id === activeTab) || TABS[0],
+    [activeTab]
+  );
 
   const filteredItems = useMemo(() => {
     if (activeTab === 'ALL') return equipmentProducts;
@@ -57,21 +112,32 @@ export const EquipmentCatalogClient: React.FC = () => {
         </div>
 
         {/* Category Tabs */}
-        <div className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 md:gap-8 overflow-x-auto no-scrollbar pb-4 mb-6 sm:mb-8 border-b border-tech-border text-xs font-bold tracking-widest whitespace-nowrap px-2 sm:px-0">
+        <div
+          role="tablist"
+          aria-label="Categorías de equipamiento"
+          className="flex items-center justify-start lg:justify-center lg:flex-wrap gap-3 sm:gap-4 lg:gap-x-6 lg:gap-y-2 overflow-x-auto no-scrollbar pb-4 mb-6 sm:mb-8 border-b border-tech-border text-xs font-bold tracking-widest whitespace-nowrap px-2 sm:px-0"
+        >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`py-2 px-1 min-h-[44px] border-b-2 transition-colors ${
+                className={`py-2 px-1.5 min-h-[44px] border-b-2 transition-colors inline-flex items-center gap-1.5 ${
                   active
                     ? 'text-brand-orange border-brand-orange'
                     : 'text-[#8E9192] border-transparent hover:text-brand-orange'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                {tab.comingSoon && (
+                  <span className="text-[9px] font-mono bg-surface-high text-[#C4C7C7] px-1.5 py-0.5 rounded-tech">
+                    PRÓX.
+                  </span>
+                )}
               </button>
             );
           })}
@@ -80,31 +146,47 @@ export const EquipmentCatalogClient: React.FC = () => {
         {/* Section Subtitle */}
         <div className="mb-6 sm:mb-8">
           <h2 className="text-white font-display font-black text-2xl md:text-3xl uppercase tracking-tight mb-1">
-            ELECTRÓNICA Y TELEMETRÍA
+            {activeTabMeta.heading}
           </h2>
           <p className="text-[#8E9192] text-xs md:text-sm font-normal">
-            Precisión algorítmica. Monitoreo en tiempo real de métricas biomecánicas y navegación GPS.
+            {activeTabMeta.subtitle}
           </p>
         </div>
 
         {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredItems.length === 0 ? (
-            <div className="col-span-full py-16 text-center border border-dashed border-tech-border rounded-card bg-surface-low/50 px-6">
-              <CircleOff className="w-12 h-12 text-brand-orange mx-auto mb-3" />
-              <h3 className="text-white font-display font-bold text-xl uppercase mb-2">
-                NO SE ENCONTRÓ EQUIPAMIENTO
+            <div className="col-span-full py-16 text-center border border-dashed border-brand-orange/40 rounded-card bg-surface-low/60 px-6">
+              <div className="inline-flex items-center gap-2 bg-brand-orange/15 border border-brand-orange/40 text-brand-orange text-[11px] font-mono font-bold uppercase tracking-widest px-3 py-1 rounded-tech mb-4">
+                <Clock className="w-3.5 h-3.5" />
+                <span>PRÓXIMAMENTE EN LABORATORIO</span>
+              </div>
+              <h3 className="text-white font-display font-bold text-xl sm:text-2xl uppercase mb-2">
+                {activeTabMeta.heading}
               </h3>
-              <p className="text-[#8E9192] text-xs font-mono mb-6">
-                No hay accesorios disponibles en esta categoría técnica por el momento.
+              <p className="text-[#8E9192] text-xs sm:text-sm font-mono max-w-lg mx-auto mb-6">
+                Esta línea técnica está en fase de calibración e importación. Escríbenos por WhatsApp para reservas prioritarias o pedidos especiales bajo encargo.
               </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab('ALL')}
-                className="border-2 border-brand-orange text-brand-orange hover:bg-brand-orange hover:text-void-black text-xs font-bold font-mono px-6 py-3 min-h-[44px] rounded-tech transition-colors uppercase tracking-widest"
-              >
-                VER TODO EL EQUIPAMIENTO
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a
+                  href={getWhatsAppUrl(
+                    `Hola ASTÄVIK, deseo consultar disponibilidad anticipada en la categoría ${activeTabMeta.heading}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto bg-brand-orange hover:bg-brand-orange-hover text-void-black text-xs font-bold font-mono px-6 py-3 min-h-[44px] rounded-tech transition-colors uppercase tracking-widest inline-flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>CONSULTAR POR WHATSAPP</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ALL')}
+                  className="w-full sm:w-auto border border-tech-border hover:border-brand-orange text-white hover:text-brand-orange text-xs font-bold font-mono px-6 py-3 min-h-[44px] rounded-tech transition-colors uppercase tracking-widest"
+                >
+                  VER TODO EL EQUIPAMIENTO
+                </button>
+              </div>
             </div>
           ) : (
             filteredItems.map((item) => (

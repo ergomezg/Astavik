@@ -10,13 +10,43 @@ import { useUIStore } from '../../stores/useUIStore';
 
 type FilterTab = 'ALL' | ApparelCategory;
 
-const TABS: Array<{ id: FilterTab; label: string }> = [
-  { id: 'ALL', label: 'TODAS' },
-  { id: 'NUCLEO', label: 'EL NÚCLEO' },
-  { id: 'BASE', label: 'CAPAS BASE' },
-  { id: 'PROTECCION', label: 'PROTECCIÓN' },
-  { id: 'EQUIPAMIENTO', label: 'EQUIPAMIENTO' },
-  { id: 'ESTILO DE VIDA', label: 'ESTILO DE VIDA' },
+const TABS: Array<{ id: FilterTab; label: string; heading: string; subtitle: string }> = [
+  {
+    id: 'ALL',
+    label: 'TODAS',
+    heading: 'COLECCIÓN COMPLETA',
+    subtitle: 'Aero-fit, capas base y protección térmica desarrolladas para competición.',
+  },
+  {
+    id: 'NUCLEO',
+    label: 'EL NÚCLEO',
+    heading: 'EL NÚCLEO',
+    subtitle: 'Aero-fit y compresión graduada para máximo rendimiento.',
+  },
+  {
+    id: 'BASE',
+    label: 'CAPAS BASE',
+    heading: 'CAPAS BASE',
+    subtitle: 'Ventilación continua y gestión termorreguladora en esfuerzos prolongados.',
+  },
+  {
+    id: 'PROTECCION',
+    label: 'PROTECCIÓN',
+    heading: 'PROTECCIÓN',
+    subtitle: 'Barrera térmica liviana, repelencia al agua y alta visibilidad 360°.',
+  },
+  {
+    id: 'EQUIPAMIENTO',
+    label: 'EQUIPAMIENTO',
+    heading: 'EQUIPAMIENTO TEXTIL',
+    subtitle: 'Guantes y accesorios de contacto directo con absorción de microvibraciones.',
+  },
+  {
+    id: 'ESTILO DE VIDA',
+    label: 'ESTILO DE VIDA',
+    heading: 'ESTILO DE VIDA & ENDURO',
+    subtitle: 'Tejidos Cordura de alta resistencia a la abrasión y elasticidad técnica.',
+  },
 ];
 
 export const ApparelCatalogClient: React.FC = () => {
@@ -25,6 +55,11 @@ export const ApparelCatalogClient: React.FC = () => {
 
   const addItem = useCartStore((state) => state.addItem);
   const showToast = useUIStore((state) => state.showToast);
+
+  const activeTabMeta = useMemo(
+    () => TABS.find((t) => t.id === activeTab) || TABS[0],
+    [activeTab]
+  );
 
   const filteredItems = useMemo(() => {
     if (activeTab === 'ALL') return apparelProducts;
@@ -63,13 +98,19 @@ export const ApparelCatalogClient: React.FC = () => {
         </div>
 
         {/* Category Tabs */}
-        <div className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 md:gap-8 overflow-x-auto no-scrollbar pb-4 mb-6 sm:mb-8 border-b border-tech-border text-xs font-bold tracking-widest whitespace-nowrap px-2 sm:px-0">
+        <div
+          role="tablist"
+          aria-label="Categorías de indumentaria"
+          className="flex items-center justify-start md:justify-center gap-3 sm:gap-4 md:gap-8 overflow-x-auto no-scrollbar pb-4 mb-6 sm:mb-8 border-b border-tech-border text-xs font-bold tracking-widest whitespace-nowrap px-2 sm:px-0"
+        >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-2 px-1 min-h-[44px] border-b-2 transition-colors ${
                   active
@@ -86,10 +127,10 @@ export const ApparelCatalogClient: React.FC = () => {
         {/* Section Header */}
         <div className="mb-6 sm:mb-8">
           <h2 className="text-white font-display font-black text-2xl md:text-3xl uppercase tracking-tight mb-1">
-            EL NÚCLEO
+            {activeTabMeta.heading}
           </h2>
           <p className="text-[#8E9192] text-xs md:text-sm font-normal">
-            Aero-fit y compresión graduada para máximo rendimiento.
+            {activeTabMeta.subtitle}
           </p>
         </div>
 

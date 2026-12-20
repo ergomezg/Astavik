@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
 import { getGlobalSearchIndex } from '../../data/catalog';
-import { formatCOP } from '../../lib/format';
+import { formatCOP, normalizeSearchText } from '../../lib/format';
 import { SearchIndexItem } from '../../types/catalog';
 
 const TRENDING_QUERIES = [
@@ -29,11 +29,13 @@ export const SearchOverlayModal: React.FC = () => {
   const searchIndex = useMemo(() => getGlobalSearchIndex(), []);
 
   const results = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return [];
+    const normalizedQuery = normalizeSearchText(query);
+    if (!normalizedQuery) return [];
     return searchIndex.filter((item) => {
-      const haystack = `${item.name} ${item.category} ${item.sub} ${item.sku ?? ''}`.toLowerCase();
-      return haystack.includes(trimmed);
+      const haystack = normalizeSearchText(
+        `${item.name} ${item.category} ${item.sub} ${item.sku ?? ''}`
+      );
+      return haystack.includes(normalizedQuery);
     });
   }, [query, searchIndex]);
 
@@ -111,7 +113,7 @@ export const SearchOverlayModal: React.FC = () => {
             aria-label="Cerrar buscador"
             className="group text-[#8E9192] hover:text-white text-xs font-mono tracking-widest uppercase flex items-center gap-1.5 min-h-[44px] px-2 transition-colors"
           >
-            <span>CLOSE</span>
+            <span>CERRAR</span>
             <X className="w-4 h-4 group-hover:rotate-90 transition-transform" />
           </button>
         </div>
@@ -128,7 +130,7 @@ export const SearchOverlayModal: React.FC = () => {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleInputKeyDown}
               aria-label="Buscar bicicletas, componentes, indumentaria o taller"
-              placeholder="Search bikes, parts, or guides..."
+              placeholder="Buscar bicicletas, componentes, indumentaria o taller..."
               className="w-full bg-transparent text-white text-xl sm:text-4xl md:text-5xl font-light font-display focus:outline-none placeholder-[#404040] tracking-tight"
             />
             {query && (
@@ -150,7 +152,7 @@ export const SearchOverlayModal: React.FC = () => {
               <div className="lg:col-span-4 space-y-10">
                 <div>
                   <h3 className="text-xs font-mono text-[#8E9192] uppercase tracking-widest mb-4">
-                    TRENDING SEARCHES
+                    BÚSQUEDAS TENDENCIA
                   </h3>
                   <ul className="space-y-2">
                     {TRENDING_QUERIES.map((term) => (
@@ -170,7 +172,7 @@ export const SearchOverlayModal: React.FC = () => {
 
                 <div>
                   <h3 className="text-xs font-mono text-[#8E9192] uppercase tracking-widest mb-4">
-                    CATEGORIES
+                    CATEGORÍAS
                   </h3>
                   <div className="flex flex-wrap gap-2.5">
                     {CATEGORY_CHIPS.map((chip) => (
@@ -216,7 +218,7 @@ export const SearchOverlayModal: React.FC = () => {
                       Carbon Pro R
                     </h4>
                     <p className="text-[#8E9192] text-xs mt-1">
-                      Ultimate aerodynamic efficiency.
+                      Máxima eficiencia aerodinámica en ruta.
                     </p>
                   </div>
                 </button>
@@ -248,7 +250,7 @@ export const SearchOverlayModal: React.FC = () => {
                       Gravel X Unbound
                     </h4>
                     <p className="text-[#8E9192] text-xs mt-1">
-                      Unrelenting performance on any terrain.
+                      Rendimiento implacable en cualquier terreno.
                     </p>
                   </div>
                 </button>
@@ -309,7 +311,7 @@ export const SearchOverlayModal: React.FC = () => {
 
         {/* Bottom Hint */}
         <div className="pt-6 border-t border-tech-border/40 text-center text-[#8E9192] text-xs font-mono">
-          ASTÄVIK PERFORMANCE LAB // INSTANT IN-MEMORY TELEMETRY SEARCH ({searchIndex.length} ÍTEMS)
+          ASTÄVIK PERFORMANCE LAB // BÚSQUEDA INSTANTÁNEA EN MEMORIA ({searchIndex.length} ÍTEMS)
         </div>
       </div>
     </div>

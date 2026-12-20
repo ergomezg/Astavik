@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { X, Mail, Lock, Eye, EyeOff, ArrowRight, LogOut } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
 export const AuthModal: React.FC = () => {
   const isOpen = useUIStore((state) => state.isAuthOpen);
@@ -17,21 +18,25 @@ export const AuthModal: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, setOpen]);
+  const handleClose = useCallback(() => {
+    setFeedback(null);
+    setPassword('');
+    setOpen(false);
+  }, [setOpen]);
+
+  useModalBehavior(isOpen, handleClose);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'register' && password.length < 6) {
+      setFeedback('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
     const displayName = email.split('@')[0] || 'Piloto';
     setAuthUser({ email, name: displayName });
+    setPassword('');
     setFeedback(
       mode === 'login'
         ? `Acceso autorizado para ${email}.`
@@ -50,6 +55,9 @@ export const AuthModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="Autenticación de usuario"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
       className="fixed inset-0 z-50 bg-[#0A0A0A]/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
     >
       <div className="bg-[#141414] border-t-2 border-brand-orange border-x border-b border-tech-border rounded-card w-full max-w-[460px] overflow-hidden p-7 sm:p-10 relative shadow-2xl">
@@ -69,7 +77,7 @@ export const AuthModal: React.FC = () => {
         {/* Close Button */}
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={handleClose}
           aria-label="Cerrar ventana de autenticación"
           className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#8E9192] hover:text-white transition-colors"
         >
@@ -106,6 +114,7 @@ export const AuthModal: React.FC = () => {
               type="button"
               onClick={() => {
                 setAuthUser(null);
+                setPassword('');
                 showToast('Sesión cerrada correctamente.', 'info');
                 setOpen(false);
               }}
@@ -118,12 +127,13 @@ export const AuthModal: React.FC = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
             <div>
-              <label className="block text-xs font-mono text-[#CCCCCC] uppercase mb-2">
+              <label htmlFor="auth-email" className="block text-xs font-mono text-[#CCCCCC] uppercase mb-2">
                 Correo Electrónico
               </label>
               <div className="flex items-center bg-[#0D0D0D] border border-tech-border rounded-tech px-4 py-2.5 min-h-[48px] focus-within:border-brand-orange transition-colors">
                 <Mail className="w-4 h-4 text-[#8E9192] mr-3 shrink-0" />
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}
@@ -135,14 +145,16 @@ export const AuthModal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono text-[#CCCCCC] uppercase mb-2">
+              <label htmlFor="auth-password" className="block text-xs font-mono text-[#CCCCCC] uppercase mb-2">
                 Contraseña
               </label>
-              <div className="flex items-center bg-[#0D0D0D] border border-tech-border rounded-tech px-4 py-2.5 min-h-[48px] focus-within:border-brand-orange transition-colors">
+              <div className="flex items-center bg-[#0D0D0D] border border-tech-border rounded-tech pl-4 pr-1 py-1 min-h-[48px] focus-within:border-brand-orange transition-colors">
                 <Lock className="w-4 h-4 text-[#8E9192] mr-3 shrink-0" />
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  minLength={mode === 'register' ? 6 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -152,7 +164,7 @@ export const AuthModal: React.FC = () => {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label="Mostrar u ocultar contraseña"
-                  className="text-[#8E9192] hover:text-white transition-colors ml-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                  className="text-[#8E9192] hover:text-white transition-colors ml-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>

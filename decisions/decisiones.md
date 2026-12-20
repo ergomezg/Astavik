@@ -134,3 +134,12 @@
 
 
 
+
+
+### [2026-12-15] Remediación QA Integral: Inventario Real, `partialize` en Zustand, Ficha CAD y Assets Físicos
+- **Contexto:** Una auditoría QA completa (estática + E2E en navegador Desktop/Móvil) identificó bugs de stock en PDP (`inStock: false` seleccionable), reapertura del carrito tras recarga por persistencia de flags UI, error de consola en listener `wheel` pasivo del visor 4K, búsqueda sensible a tildes/`ñ`, `dxfDownloadUrl: '#'` roto, 404 genérico, imágenes WebP sin comprimir (14.31 MB totales) y `public/assets` configurado como Windows NTFS Junction.
+- **Decisión:**
+  1. Excluir siempre flags efímeros de UI (`isDrawerOpen`, `isModalOpen`) mediante `partialize` en stores Zustand persistentes.
+  2. Mantener visibles las 4 categorías futuras de `/equipamiento` con badge `PRÓXIMAMENTE` y CTA a WhatsApp, y generar en cliente la ficha técnica CAD descargable (`.txt`) con las cotas reales del modelo/talla.
+  3. Reemplazar el Junction `public/assets` por carpeta física única, recomprimir los `.webp` en disco (`14.31 MB → 2.31 MB`) conservando `unoptimized: true`, migrar fuentes a `next/font/google` y centralizar URLs de contacto en `lib/config.ts` (`NEXT_PUBLIC_*`).
+- **Razonamiento:** Blindaje real de producción en Vercel/Linux, mejora drástica de LCP, accesibilidad WCAG AA y paridad funcional completa sin romper la portabilidad estática.

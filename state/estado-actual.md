@@ -1,7 +1,7 @@
 # Estado Actual del Proyecto Astāvik Performance Lab
 
-**Última actualización:** 2026-12-10  
-**Fase:** Fase 1 Completada — Arquitectura Unificada en Next.js App Router & Enrutamiento Canónico
+**Última actualización:** 2026-12-15  
+**Fase:** Fase 1 Completada + Remediación QA Integral (Fases 1–4)
 
 ---
 
@@ -51,6 +51,12 @@
   - Rutas canónicas activas y prerenderizadas (15/15 SSG/Static): `/`, `/bicicletas`, `/bicicletas/[slug]` (8 modelos), `/equipamiento`, `/indumentaria` y `/taller` (con autoguardado en `localStorage`, validación de domingos/fechas pasadas/horarios sábado, `.ics` y GCal).
   - Verificación empírica: 14/14 pruebas en Vitest (`tests/catalog.test.js`, `tests/pdp.test.js`, `tests/biomechanics.test.js`), `npm run build` exitoso (TypeScript + 15/15 páginas estáticas) y respuesta HTTP 200 OK en todas las rutas.
 - [x] **Pulido Post-Revisión QA en Navegador (2026-12-10):** Unificación del grupo oficial de *ASTÄVIK Carbon Pro* a `DURA-ACE DI2 12S` (visor + badge `R9270` + Matriz de Componentes), estandarización 100% de la grafía de marca a `ASTÄVIK` (diéresis `Ä`), actualización de `calculateBiomechSize` a índice ponderado real (60% entrepierna + 40% estatura) validando `(184, 82) -> L`, y blindaje defensivo de `ProductGallery` contra URLs vacías.
+- [x] **Auditoría QA Completa & Remediación en 4 Fases (2026-12-15):**
+  - *Lógica, Stores & Visor:* Bloqueo real de tallas agotadas (`inStock: false` → `disabled` + `AGOTADO` + auto-fallback), `partialize` en `useCartStore` y `useBiomechanicsStore` (evitando reapertura de modales tras recarga) e inmutabilidad en `addItem`; listener `wheel` no-pasivo + tecla `Escape` + material dinámico en `PinchZoomModal`; limpieza de `setInterval` en `ProductGallery`.
+  - *Buscador, Catálogos, Taller y 404:* Normalización Unicode `NFD` (`normalizeSearchText`) y 100% español en `SearchOverlayModal`; radio buttons dinámicos desde `workshopProtocols`, fecha local `America/Bogota` y `DTSTAMP`/`TZID` en `.ics` en `WorkshopClient`; títulos dinámicos, corrección `"EQUIPAMIENTO PERSONAL"`, `flex-wrap`, badge `PRÓXIMAMENTE` + CTA WhatsApp en `EquipmentCatalogClient`; descarga real de ficha técnica CAD (`.txt`) en `FrameArchitectureSection`; página 404 personalizada (`app/not-found.tsx`).
+  - *Accesibilidad, Modales y Checkout:* Hook `hooks/useModalBehavior.ts` (`Escape`, scroll-lock y click en backdrop), `htmlFor`/`id` en formularios, targets táctiles $\ge 44\text{ px}$ en carrito/auth/PDP, reposicionamiento de `ToastNotification`, margen inferior seguro en `FooterTechnical`, jerarquía semántica de headings, inputs controlados + botón `"Simular rechazo bancario (Sandbox DECLINED)"` en `WompiCheckoutModal`.
+  - *Rendimiento & Higiene:* Reemplazo del NTFS Junction `public/assets` por carpeta física única, recomprensión WebP de `14.31 MB → 2.31 MB` (Hero `5.65 MB → 290 KB`), migración de Google Fonts a `next/font/google`, parametrización `NEXT_PUBLIC_*` (`lib/config.ts`), limpieza de `package.json` y archivos residuales (`dist/`, `src/`, `screen.png`, `mapa_visual_astavik.html`).
+  - *Verificación Empírica:* `15/15` tests Vitest, `tsc --noEmit` (0 errores), `npm run build` (`15/15` rutas SSG/Static) y validación HTTP/SSR de todas las rutas + 404 personalizado.
 
 
 ---

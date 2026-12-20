@@ -61,6 +61,7 @@ export const WorkshopClient: React.FC = () => {
   const searchParams = useSearchParams();
   const [form, setForm] = useState<PitsDraft>(INITIAL_DRAFT);
   const [dateError, setDateError] = useState<string | null>(null);
+  const [todayIso, setTodayIso] = useState<string>('');
   const [submittedReservation, setSubmittedReservation] = useState<
     (PitsDraft & { code: string }) | null
   >(null);
@@ -69,6 +70,34 @@ export const WorkshopClient: React.FC = () => {
     () => workshopProtocols.filter((p) => p.featuredInCards),
     []
   );
+
+  const radioProtocolOptions = useMemo(
+    () => [
+      ...workshopProtocols.map((p) => ({
+        value: p.name,
+        label: `${p.name} (${formatCOP(p.priceCOP)})`,
+      })),
+      { value: 'Revisión General / Otro', label: 'Revisión General / Otro' },
+    ],
+    []
+  );
+
+  // Set local Colombia date (UTC-5) on client to avoid UTC off-by-one and hydration mismatch
+  useEffect(() => {
+    try {
+      const bogotaDate = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Bogota',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+      setTodayIso(bogotaDate);
+    } catch {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      setTodayIso(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+    }
+  }, []);
 
   // Restore draft from localStorage
   useEffect(() => {
@@ -83,13 +112,16 @@ export const WorkshopClient: React.FC = () => {
     }
   }, []);
 
-  // Pre-select protocol from query string if provided
+  // Pre-select protocol from query string if provided and valid
   useEffect(() => {
     const queryService = searchParams.get('servicio');
     if (queryService) {
-      setForm((prev) => ({ ...prev, protocol: queryService }));
+      const isValid = radioProtocolOptions.some((opt) => opt.value === queryService);
+      if (isValid) {
+        setForm((prev) => ({ ...prev, protocol: queryService }));
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, radioProtocolOptions]);
 
   // Persist draft on changes
   const updateField = <K extends keyof PitsDraft>(field: K, value: PitsDraft[K]) => {
@@ -184,14 +216,19 @@ export const WorkshopClient: React.FC = () => {
   const downloadIcs = () => {
     if (!submittedReservation) return;
     const { start, end } = buildCalendarRange(submittedReservation);
+    const dtstamp = new Date()
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}Z$/, 'Z');
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//ASTAVIK Performance Lab//Pits Booking//ES',
       'BEGIN:VEVENT',
       `UID:${submittedReservation.code}@astavik.co`,
-      `DTSTART:${start}`,
-      `DTEND:${end}`,
+      `DTSTAMP:${dtstamp}`,
+      `DTSTART;TZID=America/Bogota:${start}`,
+      `DTEND;TZID=America/Bogota:${end}`,
       `SUMMARY:ASTÄVIK Pits — ${submittedReservation.protocol}`,
       `DESCRIPTION:Bicicleta: ${submittedReservation.bikeBrand} ${submittedReservation.bikeModel}. Código: ${submittedReservation.code}`,
       'LOCATION:HQ ASTÄVIK Bogotá - Cra 15 # 93-60, Local 102',
@@ -228,8 +265,6 @@ export const WorkshopClient: React.FC = () => {
     if (icon === 'water_drop') return <Droplets className="w-7 h-7" />;
     return <Wrench className="w-7 h-7" />;
   };
-
-  const todayIso = new Date().toISOString().split('T')[0];
 
   return (
     <div>
@@ -465,10 +500,11 @@ export const WorkshopClient: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-name" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Nombre *
                           </label>
                           <input
+                            id="pits-name"
                             type="text"
                             required
                             value={form.name}
@@ -478,10 +514,11 @@ export const WorkshopClient: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-lastname" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Apellidos *
                           </label>
                           <input
+                            id="pits-lastname"
                             type="text"
                             required
                             value={form.lastname}
@@ -493,10 +530,11 @@ export const WorkshopClient: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-phone" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Teléfono *
                           </label>
                           <input
+                            id="pits-phone"
                             type="tel"
                             required
                             value={form.phone}
@@ -506,10 +544,11 @@ export const WorkshopClient: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-email" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Correo Electrónico *
                           </label>
                           <input
+                            id="pits-email"
                             type="email"
                             required
                             value={form.email}
@@ -528,10 +567,11 @@ export const WorkshopClient: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-brand" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Marca *
                           </label>
                           <input
+                            id="pits-brand"
                             type="text"
                             required
                             value={form.bikeBrand}
@@ -541,10 +581,11 @@ export const WorkshopClient: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-model" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Modelo &amp; Año *
                           </label>
                           <input
+                            id="pits-model"
                             type="text"
                             required
                             value={form.bikeModel}
@@ -555,10 +596,11 @@ export const WorkshopClient: React.FC = () => {
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                        <label htmlFor="pits-components" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                           Grupo / Componentes Principales
                         </label>
                         <input
+                          id="pits-components"
                           type="text"
                           value={form.bikeComponents}
                           onChange={(e) => updateField('bikeComponents', e.target.value)}
@@ -574,17 +616,12 @@ export const WorkshopClient: React.FC = () => {
                         <FileText className="w-4 h-4 text-brand-orange" /> DETALLES DEL SERVICIO
                       </div>
 
-                      <div className="mb-6">
-                        <label className="block text-xs font-mono text-[#8E9192] uppercase mb-3">
+                      <fieldset className="mb-6">
+                        <legend className="block text-xs font-mono text-[#8E9192] uppercase mb-3">
                           Tipo de Servicio Preferido *
-                        </label>
+                        </legend>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {[
-                            { value: 'Mantenimiento Pro', label: `Mantenimiento Pro (${formatCOP(250000)})` },
-                            { value: 'Ajuste de Telemetría', label: `Ajuste de Telemetría (${formatCOP(180000)})` },
-                            { value: 'Limpieza Ultrasónica', label: `Limpieza Ultrasónica (${formatCOP(90000)})` },
-                            { value: 'Revisión General / Otro', label: 'Revisión General / Otro' },
-                          ].map((opt) => (
+                          {radioProtocolOptions.map((opt) => (
                             <label
                               key={opt.value}
                               className={`flex items-center gap-3 bg-surface-dim border p-3.5 min-h-[48px] rounded-tech cursor-pointer transition-colors ${
@@ -605,17 +642,18 @@ export const WorkshopClient: React.FC = () => {
                             </label>
                           ))}
                         </div>
-                      </div>
+                      </fieldset>
 
                       {/* Date & Slot */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-date" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Fecha Deseada *
                           </label>
                           <input
+                            id="pits-date"
                             type="date"
-                            min={todayIso}
+                            min={todayIso || undefined}
                             required
                             value={form.date}
                             onChange={(e) => handleDateChange(e.target.value)}
@@ -628,10 +666,11 @@ export const WorkshopClient: React.FC = () => {
                           )}
                         </div>
                         <div>
-                          <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                          <label htmlFor="pits-slot" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                             Turno / Franja Horaria *
                           </label>
                           <select
+                            id="pits-slot"
                             value={form.slot}
                             onChange={(e) => updateField('slot', e.target.value)}
                             className="w-full bg-surface-dim border border-tech-border rounded-tech px-4 py-3 min-h-[44px] text-white text-base md:text-sm focus:border-brand-orange outline-none"
@@ -646,10 +685,11 @@ export const WorkshopClient: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
+                        <label htmlFor="pits-notes" className="block text-xs font-mono text-[#8E9192] uppercase mb-1.5">
                           Detalles de la revisión o síntomas
                         </label>
                         <textarea
+                          id="pits-notes"
                           rows={3}
                           value={form.notes}
                           onChange={(e) => updateField('notes', e.target.value)}

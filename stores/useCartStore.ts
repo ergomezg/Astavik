@@ -38,7 +38,10 @@ export const useCartStore = create<CartState>()(
 
           if (existingIndex > -1) {
             const updatedItems = [...state.items];
-            updatedItems[existingIndex].quantity += quantity;
+            updatedItems[existingIndex] = {
+              ...updatedItems[existingIndex],
+              quantity: updatedItems[existingIndex].quantity + quantity,
+            };
             return { items: updatedItems, isDrawerOpen: true };
           }
 
@@ -87,6 +90,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'astavik-cart-storage',
+      partialize: (state) => ({ items: state.items }),
     }
   )
 );

@@ -55,7 +55,8 @@ export default function HomePage() {
       </section>
 
       {/* DISCIPLINES SELECTOR */}
-      <section className="border-b border-tech-border">
+      <section aria-label="Disciplinas ASTÄVIK" className="border-b border-tech-border">
+        <h2 className="sr-only">Disciplinas de Ciclismo</h2>
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-tech-border">
           <Link
             href="/bicicletas?disciplina=RUTA"
@@ -178,31 +179,32 @@ export default function HomePage() {
       </section>
 
       {/* METRICS SECTION */}
-      <section className="py-12 sm:py-16 border-b border-tech-border">
+      <section aria-label="Métricas de rendimiento" className="py-12 sm:py-16 border-b border-tech-border">
+        <h2 className="sr-only">Métricas ASTÄVIK Performance Lab</h2>
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-tech-border text-center">
           <div className="p-4 sm:p-6">
             <span className="text-brand-orange font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter block mb-2">
               250+
             </span>
-            <h4 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
+            <h3 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
               CICLISTAS RODANDO
-            </h4>
+            </h3>
           </div>
           <div className="p-4 sm:p-6">
             <span className="text-brand-orange font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter block mb-2">
               178+
             </span>
-            <h4 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
+            <h3 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
               BICICLETAS CERTIFICADAS VENDIDAS
-            </h4>
+            </h3>
           </div>
           <div className="p-4 sm:p-6">
             <span className="text-brand-orange font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter block mb-2">
               100%
             </span>
-            <h4 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
+            <h3 className="text-white font-display font-bold text-xs sm:text-sm uppercase tracking-widest">
               SATISFACCIÓN EN REPARACIONES
-            </h4>
+            </h3>
           </div>
         </div>
       </section>

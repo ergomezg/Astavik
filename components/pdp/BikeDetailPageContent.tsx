@@ -36,6 +36,7 @@ export const BikeDetailPageContent: React.FC<BikeDetailPageContentProps> = ({ pr
               drivetrain={product.quickTelemetry.drivetrain}
               tireClearanceMm={product.quickTelemetry.tireClearanceMm}
               inspectionPoints={product.quickTelemetry.inspectionPoints}
+              frameMatrix={product.frameMatrix}
               items={product.gallery.items}
             />
           </div>
@@ -49,6 +50,8 @@ export const BikeDetailPageContent: React.FC<BikeDetailPageContentProps> = ({ pr
 
       {/* 3. Engineering Section: Frame Architecture & CAD Geometry */}
       <FrameArchitectureSection
+        productName={product.name}
+        sku={product.sku}
         cadRevision={product.geometry.cadRevision}
         blueprintTitle={product.geometry.blueprintTitle}
         dinStandard={product.geometry.dinStandard}

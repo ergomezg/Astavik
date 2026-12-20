@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SlidersHorizontal, X, CircleOff } from 'lucide-react';
 import { bikeProducts } from '../../data/bike-products';
 import { formatCOP } from '../../lib/format';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
 type DisciplineFilter = 'ALL' | 'RUTA' | 'GRAVEL' | 'MONTAÑA';
 type PriceRangeFilter = 'ALL' | 'UNDER_10M' | '10M_20M' | 'OVER_20M';
@@ -24,6 +25,9 @@ export const BikesCatalogClient: React.FC = () => {
   const [priceRange, setPriceRange] = useState<PriceRangeFilter>('ALL');
   const [sortBy, setSortBy] = useState<SortOption>('FEATURED');
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+
+  const closeBottomSheet = useCallback(() => setIsBottomSheetOpen(false), []);
+  useModalBehavior(isBottomSheetOpen, closeBottomSheet);
 
   useEffect(() => {
     const param = searchParams.get('disciplina')?.toUpperCase();
@@ -77,13 +81,19 @@ export const BikesCatalogClient: React.FC = () => {
         </div>
 
         {/* Subcategory Tabs */}
-        <div className="flex items-center justify-start sm:justify-center gap-3 sm:gap-6 md:gap-12 mb-6 sm:mb-8 border-b border-tech-border pb-4 uppercase font-bold text-xs sm:text-sm tracking-widest overflow-x-auto no-scrollbar whitespace-nowrap px-2 sm:px-0">
+        <div
+          role="tablist"
+          aria-label="Disciplinas de bicicletas"
+          className="flex items-center justify-start sm:justify-center gap-3 sm:gap-6 md:gap-12 mb-6 sm:mb-8 border-b border-tech-border pb-4 uppercase font-bold text-xs sm:text-sm tracking-widest overflow-x-auto no-scrollbar whitespace-nowrap px-2 sm:px-0"
+        >
           {DISCIPLINES.map((tab) => {
             const active = discipline === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setDiscipline(tab.id)}
                 className={`py-2 px-1 min-h-[44px] transition-colors border-b-2 ${
                   active
@@ -262,6 +272,9 @@ export const BikesCatalogClient: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Filtros y ordenamiento para móviles"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeBottomSheet();
+          }}
           className="fixed inset-0 z-50 bg-[#0A0A0A]/80 backdrop-blur-sm flex flex-col justify-end"
         >
           <div className="bg-surface-low border-t-2 border-brand-orange border-x border-tech-border rounded-t-card max-h-[85vh] overflow-y-auto p-6 shadow-2xl w-full max-w-lg mx-auto">
@@ -307,10 +320,11 @@ export const BikesCatalogClient: React.FC = () => {
             </div>
 
             <div className="mb-5">
-              <label className="block text-xs font-mono text-[#8E9192] uppercase mb-2">
+              <label htmlFor="mobile-price-range" className="block text-xs font-mono text-[#8E9192] uppercase mb-2">
                 RANGO DE PRECIO:
               </label>
               <select
+                id="mobile-price-range"
                 value={priceRange}
                 onChange={(e) => setPriceRange(e.target.value as PriceRangeFilter)}
                 className="w-full bg-surface-dim border border-tech-border text-white text-base md:text-sm px-4 py-3 min-h-[44px] rounded-tech focus:border-brand-orange outline-none font-mono"
@@ -323,10 +337,11 @@ export const BikesCatalogClient: React.FC = () => {
             </div>
 
             <div className="mb-6">
-              <label className="block text-xs font-mono text-[#8E9192] uppercase mb-2">
+              <label htmlFor="mobile-sort-by" className="block text-xs font-mono text-[#8E9192] uppercase mb-2">
                 ORDENAR POR:
               </label>
               <select
+                id="mobile-sort-by"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 className="w-full bg-surface-dim border border-tech-border text-white text-base md:text-sm px-4 py-3 min-h-[44px] rounded-tech focus:border-brand-orange outline-none font-mono"

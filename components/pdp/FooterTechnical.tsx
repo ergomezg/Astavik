@@ -4,13 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import { Camera, PlayCircle } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
+import { SITE_CONFIG, getWhatsAppUrl } from '../../lib/config';
 
 export const FooterTechnical: React.FC = () => {
   const setAuthOpen = useUIStore((state) => state.setAuthOpen);
   const showToast = useUIStore((state) => state.showToast);
 
   return (
-    <footer className="w-full bg-void-black border-t border-tech-border px-4 sm:px-6 md:px-12 py-12 sm:py-16 text-xs font-mono">
+    <footer className="w-full bg-void-black border-t border-tech-border px-4 sm:px-6 md:px-12 pt-12 sm:pt-16 pb-24 sm:pb-16 text-xs font-mono">
       <div className="max-w-[1440px] mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
         {/* Brand Column */}
         <div>
@@ -38,9 +39,9 @@ export const FooterTechnical: React.FC = () => {
 
         {/* Catálogo Column */}
         <div>
-          <h4 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
+          <h3 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
             CATÁLOGO
-          </h4>
+          </h3>
           <div className="flex flex-col gap-1.5 sm:gap-2 text-[#8E9192] uppercase">
             <Link
               href="/bicicletas?disciplina=RUTA"
@@ -77,9 +78,9 @@ export const FooterTechnical: React.FC = () => {
 
         {/* Quick Links Column */}
         <div>
-          <h4 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
+          <h3 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
             QUICK LINKS
-          </h4>
+          </h3>
           <div className="flex flex-col gap-1.5 sm:gap-2 text-[#8E9192] uppercase">
             <Link
               href="/taller"
@@ -97,7 +98,7 @@ export const FooterTechnical: React.FC = () => {
               BLOG / TELEMETRÍA
             </button>
             <a
-              href="https://wa.me/573000000000?text=Hola%20AST%C3%84VIK%2C%20deseo%20contacto%20con%20HQ%20Bogot%C3%A1"
+              href={getWhatsAppUrl('Hola ASTÄVIK, deseo contacto con HQ Bogotá')}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-brand-orange py-1 inline-flex items-center transition-colors"
@@ -116,12 +117,12 @@ export const FooterTechnical: React.FC = () => {
 
         {/* Social Column (Sin X/Twitter según decisión de marca) */}
         <div>
-          <h4 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
+          <h3 className="text-white font-display font-bold uppercase tracking-widest border-b border-tech-border pb-2 mb-4">
             SOCIAL
-          </h4>
+          </h3>
           <div className="flex flex-col gap-1.5 sm:gap-2 text-[#8E9192] uppercase">
             <a
-              href="https://instagram.com"
+              href={SITE_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-brand-orange flex items-center gap-2 py-1 transition-colors"
@@ -129,7 +130,7 @@ export const FooterTechnical: React.FC = () => {
               <Camera className="w-4 h-4" /> INSTAGRAM
             </a>
             <a
-              href="https://youtube.com"
+              href={SITE_CONFIG.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-brand-orange flex items-center gap-2 py-1 transition-colors"
@@ -140,7 +141,7 @@ export const FooterTechnical: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto mt-10 sm:mt-12 pt-6 border-t border-tech-border flex flex-col md:flex-row justify-between items-center gap-4 text-[#8E9192]">
+      <div className="max-w-[1440px] mx-auto mt-10 sm:mt-12 pt-6 border-t border-tech-border flex flex-col md:flex-row justify-between items-center gap-4 text-[#8E9192] md:pr-16">
         <p className="text-center sm:text-left">
           © 2026 ASTÄVIK PERFORMANCE LAB. TODOS LOS DERECHOS RESERVADOS.
         </p>

@@ -78,6 +78,13 @@ export const useBiomechanicsStore = create<BiomechanicsState>()(
     }),
     {
       name: 'astavik-biomechanics-storage',
+      partialize: (state) => ({
+        heightCm: state.heightCm,
+        inseamCm: state.inseamCm,
+        activeSize: state.activeSize,
+        recommendedSize: state.recommendedSize,
+        isManualOverride: state.isManualOverride,
+      }),
     }
   )
 );

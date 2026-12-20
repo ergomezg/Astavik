@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { X, Ruler, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useBiomechanicsStore } from '../../stores/useBiomechanicsStore';
 import { BiometricSizeRecommendation, BikeSizeKey } from '../../types/bike';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
 interface BiomechanicalCalculatorModalProps {
   recommendations: Record<BikeSizeKey, BiometricSizeRecommendation>;
@@ -23,6 +24,9 @@ export const BiomechanicalCalculatorModal: React.FC<BiomechanicalCalculatorModal
     setModalOpen,
   } = useBiomechanicsStore();
 
+  const handleClose = useCallback(() => setModalOpen(false), [setModalOpen]);
+  useModalBehavior(isModalOpen, handleClose);
+
   if (!isModalOpen) return null;
 
   const currentRec = recommendations[recommendedSize];
@@ -37,6 +41,9 @@ export const BiomechanicalCalculatorModal: React.FC<BiomechanicalCalculatorModal
       role="dialog"
       aria-modal="true"
       aria-labelledby="calc-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
       className="fixed inset-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-md flex items-center justify-center p-4 select-none animate-fadeIn"
     >
       <div className="bg-surface-dim border border-tech-border rounded-card max-w-lg w-full p-6 sm:p-8 flex flex-col gap-6 shadow-[0_25px_60px_rgba(0,0,0,0.8)]">
@@ -59,9 +66,9 @@ export const BiomechanicalCalculatorModal: React.FC<BiomechanicalCalculatorModal
 
           <button
             type="button"
-            onClick={() => setModalOpen(false)}
+            onClick={handleClose}
             aria-label="Cerrar calculadora biomecánica"
-            className="p-2 text-[#8E9192] hover:text-white rounded-tech hover:bg-surface-low transition-colors"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#8E9192] hover:text-white rounded-tech hover:bg-surface-low transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

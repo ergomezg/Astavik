@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 import { useCartStore } from '../../stores/useCartStore';
 import { formatCOP } from '../../lib/format';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
 interface CartDrawerProps {
   onProceedToCheckout: () => void;
@@ -17,8 +18,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
     removeItem,
     updateQuantity,
     getTotalCOP,
-    clearCart,
   } = useCartStore();
+
+  const handleClose = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
+  useModalBehavior(isDrawerOpen, handleClose);
 
   if (!isDrawerOpen) return null;
 
@@ -109,35 +112,35 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                   </div>
 
                   {/* Quantity & Delete */}
-                  <div className="flex flex-col items-end gap-2">
+                  <div className="flex flex-col items-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => removeItem(item.id, item.selectedSize)}
                       aria-label={`Eliminar ${item.name} del carrito`}
-                      className="text-[#8E9192] hover:text-[#FFB4AB] p-1 transition-colors"
+                      className="text-[#8E9192] hover:text-[#FFB4AB] min-w-[44px] min-h-[44px] flex items-center justify-center rounded-tech transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
 
-                    <div className="flex items-center gap-1.5 bg-surface-mid border border-tech-border rounded-tech p-0.5 text-xs font-mono">
+                    <div className="flex items-center bg-surface-mid border border-tech-border rounded-tech text-xs font-mono">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.selectedSize, -1)}
-                        aria-label="Disminuir cantidad"
-                        className="w-5 h-5 flex items-center justify-center text-[#C4C7C7] hover:text-white"
+                        aria-label={`Disminuir cantidad de ${item.name}`}
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#C4C7C7] hover:text-white"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-4 text-center font-bold text-white text-[11px]">
+                      <span className="w-6 text-center font-bold text-white text-xs">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.selectedSize, 1)}
-                        aria-label="Aumentar cantidad"
-                        className="w-5 h-5 flex items-center justify-center text-[#C4C7C7] hover:text-white"
+                        aria-label={`Aumentar cantidad de ${item.name}`}
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#C4C7C7] hover:text-white"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
