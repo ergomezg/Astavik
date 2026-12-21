@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { HeroHeader } from '@/components/home/HeroHeader';
+import { DEFAULT_HERO_PROPS } from '@/data/hero';
 import { getHomeFeaturedBikes } from '@/data/bike-products';
 import { formatCOP } from '@/lib/format';
 
@@ -10,49 +12,7 @@ export default function HomePage() {
   return (
     <div>
       {/* HERO SECTION */}
-      <section className="relative min-h-[75vh] sm:min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-tech-border py-12 sm:py-16 md:py-24">
-        <div className="absolute inset-0 z-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/images/hero/hero-cyclist-poc-forest.webp"
-            alt="Ciclista de élite en ruta de montaña ASTÄVIK"
-            width={2560}
-            height={1440}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover object-[70%_center] sm:object-[65%_center] lg:object-center contrast-125 opacity-55"
-          />
-          <div className="absolute inset-0 opacity-85">
-            <div className="absolute inset-0 bg-gradient-to-t from-void-black via-void-black/60 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-void-black via-transparent to-void-black" />
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 w-full flex flex-col items-start justify-center">
-          <h1 className="text-brand-orange font-display font-black leading-[0.88] tracking-tighter text-5xl sm:text-7xl md:text-8xl lg:text-[11vw] uppercase mb-4 sm:mb-6 drop-shadow-2xl">
-            ELITE O
-            <br />
-            <span className="text-white">NADA</span>.
-          </h1>
-
-          <div className="max-w-xl border-l-2 border-brand-orange pl-4 sm:pl-6 my-3 sm:my-4">
-            <p className="text-white text-sm sm:text-base md:text-lg font-mono tracking-tight leading-snug">
-              SIN CONCESIONES. SIN EXCUSAS.
-              <br />
-              MÁQUINAS DE PURO RENDIMIENTO.
-            </p>
-          </div>
-
-          <Link
-            href="/bicicletas"
-            className="mt-6 sm:mt-8 w-full sm:w-auto bg-brand-orange hover:bg-brand-orange-hover text-void-black uppercase text-xs sm:text-sm font-bold tracking-widest px-6 sm:px-8 py-4 min-h-[48px] rounded-tech transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-3"
-          >
-            <span>DOMINA AHORA</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
-          </Link>
-        </div>
-      </section>
+      <HeroHeader {...DEFAULT_HERO_PROPS} />
 
       {/* DISCIPLINES SELECTOR */}
       <section aria-label="Disciplinas ASTÄVIK" className="border-b border-tech-border">

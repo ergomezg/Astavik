@@ -143,3 +143,12 @@
   2. Mantener visibles las 4 categorías futuras de `/equipamiento` con badge `PRÓXIMAMENTE` y CTA a WhatsApp, y generar en cliente la ficha técnica CAD descargable (`.txt`) con las cotas reales del modelo/talla.
   3. Reemplazar el Junction `public/assets` por carpeta física única, recomprimir los `.webp` en disco (`14.31 MB → 2.31 MB`) conservando `unoptimized: true`, migrar fuentes a `next/font/google` y centralizar URLs de contacto en `lib/config.ts` (`NEXT_PUBLIC_*`).
 - **Razonamiento:** Blindaje real de producción en Vercel/Linux, mejora drástica de LCP, accesibilidad WCAG AA y paridad funcional completa sin romper la portabilidad estática.
+
+### [2026-12-20] Arquitectura `HeroHeader.tsx` con Parallax Multicapa, Tilt 3D y Bleed Acotado
+- **Contexto:** Reemplazo del Hero estático de la Home por un componente editable con 4 capas WebP de profundidad (`public/images/hero/`), scroll parallax y seguimiento 3D del cursor solo en desktop (`pointer: fine`).
+- **Decisión:**
+  1. Desacoplar copy/CTAs en `data/hero.ts` (`HeroHeaderProps`, `DEFAULT_HERO_PROPS`) y la matemática pura en `lib/hero-parallax.ts` (`lerp: 0.07`, `maxTiltDeg: 2.5`), con texto HTML semántico y seleccionable en `z-50` por defecto (prop `textLayerZIndex?: 35 | 50`).
+  2. Aislar el stacking context con `isolate` para que `z-40`/`z-50` del Hero nunca interfieran con `HeaderNavbar` (`sticky top-0 z-40`), drawers ni modales.
+  3. Acotar el recorrido de scroll (`scrollProgress * Math.min(safeHeight * 0.18, 180) * scrollFactor`) dentro del bleed `-inset-12` + `scale-[1.12]`, evitando cortes en el borde inferior detectados en QA a `scrollY = 300px`.
+  4. Añadir scrim dual (`z-[32]` + `z-[42]` cuando `textLayerZIndex === 50`) para mantener contraste WCAG AA sobre el tronco verde brillante en móvil (`390×844`) y cambiar `overflow-x: hidden` a `overflow-x: clip` en `app/globals.css` para restaurar `position: sticky` del header.
+- **Razonamiento:** Mantiene 60fps sin re-renders por frame (`rAF` + refs DOM directas), cero bordes vacíos en scroll, accesibilidad real (`prefers-reduced-motion`, único `<h1>`, WCAG AA) y portabilidad hacia un CMS futuro.

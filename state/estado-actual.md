@@ -1,7 +1,7 @@
 # Estado Actual del Proyecto Astāvik Performance Lab
 
-**Última actualización:** 2026-12-15  
-**Fase:** Fase 1 Completada + Remediación QA Integral (Fases 1–4)
+**Última actualización:** 2026-12-20  
+**Fase:** Fase 1 Completada + Remediación QA Integral + HeroHeader Parallax Multicapa 3D
 
 ---
 
@@ -57,6 +57,12 @@
   - *Accesibilidad, Modales y Checkout:* Hook `hooks/useModalBehavior.ts` (`Escape`, scroll-lock y click en backdrop), `htmlFor`/`id` en formularios, targets táctiles $\ge 44\text{ px}$ en carrito/auth/PDP, reposicionamiento de `ToastNotification`, margen inferior seguro en `FooterTechnical`, jerarquía semántica de headings, inputs controlados + botón `"Simular rechazo bancario (Sandbox DECLINED)"` en `WompiCheckoutModal`.
   - *Rendimiento & Higiene:* Reemplazo del NTFS Junction `public/assets` por carpeta física única, recomprensión WebP de `14.31 MB → 2.31 MB` (Hero `5.65 MB → 290 KB`), migración de Google Fonts a `next/font/google`, parametrización `NEXT_PUBLIC_*` (`lib/config.ts`), limpieza de `package.json` y archivos residuales (`dist/`, `src/`, `screen.png`, `mapa_visual_astavik.html`).
   - *Verificación Empírica:* `15/15` tests Vitest, `tsc --noEmit` (0 errores), `npm run build` (`15/15` rutas SSG/Static) y validación HTTP/SSR de todas las rutas + 404 personalizado.
+- [x] **Componente `HeroHeader.tsx` con Parallax Multicapa + Tilt 3D (2026-12-20):**
+  - 4 capas WebP en `public/images/hero/` (`layer-bg.webp`, `layer-mid-back.webp`, `layer-mid-front.webp` sin los 8 píxeles huérfanos en transparencia, `layer-fg.webp`), preservando el asset legacy en `public/assets/images/hero/`.
+  - Contrato editable y tipado `HeroHeaderProps` / `DEFAULT_HERO_PROPS` en `data/hero.ts` y utilidades puras en `lib/hero-parallax.ts` (`lerp: 0.07`, `maxTiltDeg: 2.5`, recorrido de scroll acotado anti-bordes y soporte para `pointer: fine` / `prefers-reduced-motion`).
+  - `components/home/HeroHeader.tsx` integrado en `app/page.tsx` con `isolate`, `perspective: 1200px`, bleed `-inset-12` + `scale-[1.12]`, sin capas globales de gradiente (por solicitud del usuario) y texto HTML editable/seleccionable en `z-50` (configurable `35 | 50`).
+  - Corrección global de `overflow-x: clip` en `app/globals.css` para restaurar `position: sticky` de `HeaderNavbar` sin romper el bloqueo de overflow horizontal.
+  - Verificación empírica: `23/23` tests Vitest (`tests/hero-parallax.test.js` incluido), `tsc --noEmit` (0 errores), `npm run build` (`15/15` rutas) y QA visual en navegador Desktop (`1440×900`, scroll `300px`/`600px`, `mousemove`/`mouseleave`) y Móvil (`390×844`, 0 overflow).
 
 
 ---

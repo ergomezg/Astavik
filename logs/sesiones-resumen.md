@@ -172,3 +172,12 @@
   4. *Fase 4:* Carpeta física `public/assets`, compresión WebP `14.31 MB → 2.31 MB`, migración a `next/font/google`, `lib/config.ts` (`NEXT_PUBLIC_*`), limpieza de `package.json` y archivos residuales (`dist/`, `src/`, `screen.png`, `mapa_visual_astavik.html`).
   5. *Verificación:* `15/15` Vitest, `tsc --noEmit` (0 errores), `npm run build` (`15/15` páginas) y validación HTTP/SSR en servidor de producción.
 - **Estado Resultante:** Plataforma blindada en lógica, accesibilidad, rendimiento y SEO/404, lista para Fase 2 del roadmap (Wompi real).
+
+## Sesión: 2026-12-20 — HeroHeader Multicapa con Parallax Scroll + Tilt 3D
+- **Objetivo:** Reemplazar el Hero estático por `HeroHeader.tsx` editable (4 capas WebP en `/public/images/hero/` + capa HTML semántica), `rAF` + `lerp`, solo desktop para mouse tracking, `prefers-reduced-motion` y contraste WCAG AA.
+- **Acciones Realizadas:**
+  1. *Activos WebP:* Copia de 3 capas a `public/images/hero/` y limpieza de 8 píxeles huérfanos en la zona transparente izquierda de `layer-mid-front.webp` (ciclista intacto).
+  2. *Arquitectura:* Creación de `lib/hero-parallax.ts`, `data/hero.ts` (`HeroHeaderProps`, `DEFAULT_HERO_PROPS`) y `components/home/HeroHeader.tsx`; integración en `app/page.tsx`.
+  3. *Remediación Post-QA:* Acotado del recorrido de scroll + bleed `-inset-12`/`scale-[1.12]` (elimina corte inferior de `layer-fg.webp`), scrim dual `z-[32]`/`z-[42]` para contraste móvil y cambio a `overflow-x: clip` en `app/globals.css` para restaurar `sticky` de `HeaderNavbar`.
+  4. *Verificación:* `tests/hero-parallax.test.js` (`23/23` Vitest), `tsc --noEmit`, `npm run build` (`15/15` rutas) y QA visual en navegador (`1440×900` y `390×844`, 0 errores).
+- **Estado Resultante:** Hero multicapa 3D operativo, accesible y verificado en producción local.

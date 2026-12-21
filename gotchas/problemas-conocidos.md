@@ -76,3 +76,8 @@ Este archivo recopila comportamientos inesperados, fallos sutiles y soluciones p
 - **Síntoma:** `CartDrawer` o `BiomechanicalCalculatorModal` aparecían abiertos automáticamente al recargar la página tras haber interactuado con ellos.
 - **Causa:** El middleware `persist` serializaba el estado completo incluyendo flags transitorios (`isDrawerOpen`, `isModalOpen`).
 - **Solución:** Definir `partialize` explícitamente en cada store persistente para guardar únicamente datos de dominio (`items`, medidas antropométricas) y excluir estados de apertura de UI.
+
+### 15. `overflow-x: hidden` en `html, body` rompe `position: sticky` en `HeaderNavbar`
+- **Síntoma:** Al hacer scroll vertical (`scrollY = 300px`), `<header class="sticky top-0 z-40">` se desplazaba fuera del viewport (`y = -300`) en lugar de permanecer fijo arriba.
+- **Causa:** Según la especificación CSS, establecer `overflow-x: hidden` simultáneamente en `html` y `body` computa `overflow-y: auto` en `body`, creando un scroll-container intermedio que anula el anclaje `sticky` al viewport.
+- **Solución:** Usar `overflow-x: clip;` en `app/globals.css` para prevenir desbordamiento horizontal sin crear un scroll-container implícito.
